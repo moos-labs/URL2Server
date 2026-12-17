@@ -1,14 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rack icon (Ins design #1, chosen by Muhammad 2026-12-17). Units span 28-80 (pill arcs), straight edges 32-76. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <!-- server stack -->
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M28,62 h52 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-52 a4,4 0 0 1 -4,-4 v-8 a4,4 0 0 1 4,-4 z"/>
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M28,82 h52 a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-52 a4,4 0 0 1 -4,-4 v-4 a4,4 0 0 1 4,-4 z"/>
-    <path android:fillColor="#1565C0"
-        android:pathData="M32,68 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"/>
-    <!-- download arrow into server -->
-    <path android:fillColor="#FFC107"
-        android:pathData="M49,14 h10 v26 h12 L54,58 L37,40 h12 z"/>
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M47.75,19.5H60.25V38.5H70L54,53.5L38,38.5H47.75Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M32,60H76A4,4 0 0 1 76,68H32A4,4 0 0 1 32,60Z M35.6,62.4H42.4A1.6,1.6 0 0 1 42.4,65.6H35.6A1.6,1.6 0 0 1 35.6,62.4Z M49.6,62.4H56.4A1.6,1.6 0 0 1 56.4,65.6H49.6A1.6,1.6 0 0 1 49.6,62.4Z" />
+    <path
+        android:fillColor="#FF36E2C8"
+        android:pathData="M32,72H76A4,4 0 0 1 76,80H32A4,4 0 0 1 32,72Z" />
 </vector>

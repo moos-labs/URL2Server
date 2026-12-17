@@ -140,10 +140,11 @@ fun Context.btn(text: String, iconRes: Int? = null, onClick: () -> Unit): Materi
 
 /** Filled-tonal secondary button (primaryContainer). */
 fun Context.tonalBtn(text: String, iconRes: Int? = null, onClick: () -> Unit): MaterialButton =
-    MaterialButton(this, null,
-        com.google.android.material.R.attr.materialButtonStyle,
-        com.google.android.material.R.style.Widget_Material3_Button_TonalButton).apply {
+    MaterialButton(this).apply {
         this.text = text
+        backgroundTintList = ColorStateList.valueOf(
+            role(com.google.android.material.R.attr.colorPrimaryContainer))
+        setTextColor(role(com.google.android.material.R.attr.colorOnPrimaryContainer))
         stylePill(iconRes, role(com.google.android.material.R.attr.colorOnPrimaryContainer))
         setOnClickListener { onClick() }
     }

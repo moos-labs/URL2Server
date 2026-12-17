@@ -20,9 +20,6 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Properties
 
-/** A write stream to the server; close() commits/finishes the transfer. */
-interface RemoteWriter : OutputStream
-
 interface ServerClient {
     /** Connect + verify writable. Returns resume support. Throws with clear message. */
     fun probe(): Boolean

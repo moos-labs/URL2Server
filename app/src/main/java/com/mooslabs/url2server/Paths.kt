@@ -15,7 +15,7 @@ object Paths {
     }
 
     fun joinDir(base: String, name: String): String =
-        normalizeDir(base) + name.trim().trim('/')
+        normalizeDir(normalizeDir(base) + name.trim().trim('/'))
 
     fun joinFile(base: String, filename: String): String =
         normalizeDir(base) + filename.trim().trimStart('/')

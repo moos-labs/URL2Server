@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>URL2Server — Material 3 mockup</title><style>
+*{box-sizing:border-box;margin:0;font-family:Roboto,system-ui,'Segoe UI',sans-serif}
+body{background:#0b1220;color:#e2e8f0;padding:32px}
+h1{font-size:26px} .sub{color:#94a3b8;margin:6px 0 24px}
+h2{margin:28px 0 14px;font-size:18px;color:#36e2c8}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.phone{width:360px;border-radius:36px;padding:18px 16px 22px;overflow:hidden;
+ box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.dark{background:#09121f;color:#e2e8f0;--card:#0e1b2c;--cont:#172a42;--high:#1e344d;
+ --mut:#a9bcd1;--pri:#36e2c8;--onpri:#00332c;--pric:#00594d;--onpric:#9bf0df;
+ --ter:#7fc4f5;--terc:#174a6b;--onterc:#d6e9fa;--errc:#93000a;--onerrc:#ffdad6;
+ --line:#1e344d;--secc:#24465a;--onsecc:#d3e6ef}
+.light{background:#f8fafc;color:#1e293b;--card:#f1f5f9;--cont:#edf2f7;--high:#e2e8f0;
+ --mut:#475569;--pri:#00705F;--onpri:#fff;--pric:#9bf0df;--onpric:#00201b;
+ --ter:#1d6fb8;--terc:#d6e9fa;--onterc:#062a45;--errc:#ffdad6;--onerrc:#410002;
+ --line:#cbd5e1;--secc:#d3e6ef;--onsecc:#0b2a38}
+.cap{font-size:12px;color:#94a3b8;margin:8px 2px 0;text-align:center}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.disc{width:48px;height:48px;border-radius:50%;background:var(--high);display:grid;place-items:center;font-size:20px;flex:none}
+.disc.fill{background:var(--pri);color:var(--onpri);font-size:26px;font-weight:600}
+.title{font-size:21px;font-weight:700}.subtitle{font-size:12px;color:var(--mut)}
+.tabs{display:flex;background:var(--cont);border-radius:999px;padding:4px;margin-bottom:14px}
+.tabs div{flex:1;text-align:center;padding:11px;border-radius:999px;font-size:14px;color:var(--mut);font-weight:600}
+.tabs .on{background:var(--pri);color:var(--onpri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.fn{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.fn .sz{color:var(--pri);font-size:13px;white-space:nowrap}
+.pin{color:var(--pri)}
+.lane{margin-top:10px}.lab{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.lab span:last-child{color:var(--mut);font-weight:500}
+.track{height:8px;border-radius:4px;background:var(--high);margin-top:4px;overflow:hidden}
+.fillbar{height:100%;border-radius:4px;background:var(--pri)}
+.fillbar.up{background:var(--ter)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--mut)}
+.chip{display:inline-block;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:600}
+.c-pri{background:var(--pric);color:var(--onpric)} .c-ter{background:var(--terc);color:var(--onterc)}
+.c-err{background:var(--errc);color:var(--onerrc)} .c-sec{background:var(--secc);color:var(--onsecc)}
+.c-mut{background:var(--high);color:var(--mut)} .c-amb{background:#4a3205;color:#fde68a}
+.light .c-amb{background:#fef3c7;color:#92400e}
+.btn{border-radius:999px;padding:12px 18px;font-weight:600;font-size:14px;display:inline-block}
+.b-fill{background:var(--pri);color:var(--onpri)} .b-ton{background:var(--pric);color:var(--onpric)}
+.b-txt{color:var(--pri)} .b-out{border:1px solid var(--line)}
+.field{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;font-size:14px;color:var(--mut)}
+.field b{color:inherit;font-weight:500}
+.dlg{background:var(--high);border-radius:24px;padding:22px}
+.srv{display:flex;gap:14px;align-items:center}
+.sdisc{width:44px;height:44px;border-radius:50%;background:var(--pric);color:var(--onpric);display:grid;place-items:center;font-size:20px;flex:none}
+.path{font-size:12px;color:var(--mut);margin:2px 0 8px;word-break:break-all}
+.fab{float:right;background:var(--pri);color:var(--onpri);border-radius:16px;padding:14px 20px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.hrow{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border:none}.hrow .grow{flex:1}.hrow small{color:var(--mut);display:block;margin-top:2px}
+.empty{text-align:center;padding:44px 20px}.empty .ic{font-size:76px;opacity:.3}
+.empty h3{margin:14px 0 6px}.empty p{color:var(--mut);font-size:14px;margin-bottom:18px}
+.swipe{display:flex;border-radius:20px;overflow:hidden;margin-bottom:12px}
+.swipe .act{background:#008572;color:#fff;font-weight:700;display:flex;align-items:center;gap:8px;padding:0 18px;font-size:13px}
+.swipe .act.del{background:#d64545}
+.swipe .card{flex:1;margin:0;border-radius:0 20px 20px 0}
+.sec{font-size:11px;letter-spacing:.08em;color:var(--mut);font-weight:700;margin:18px 4px 4px}
+.side{display:flex;gap:10px}.side .field{flex:1}.side .btn{align-self:center}
+</style></head><body>
+<h1>URL2Server — Material 3 redesign</h1>
+<p class="sub">Seed teal #36E2C8 / navy #172A42→#09121F · tokens in DESIGN.md · every screen in dark and light</p>
+<h2>Dark</h2><div class="row"><div><div class="phone dark">
+    <div class="bar"><div class="disc">⚙</div><div style="flex:1"><div class="title">URL2Server</div>
+    <div class="subtitle">Stream URLs straight to your server</div></div><div class="disc fill">+</div></div>
+    <div class="tabs"><div class="on">Active · 2</div><div>History · 3</div></div>
+    <div class="card"><div class="fn"><span><span class="pin">📌</span> ubuntu-24.04.1-desktop-amd64.iso</span><span class="sz">5.72 GB</span></div>
+    <div class="lane"><div class="lab"><span>↓ Download 62% @ 18.4 MB/s</span>
+    <span>3.55 GB / 5.72 GB</span></div><div class="track"><div class="fillbar" style="width:62%"></div></div></div>
+    <div class="lane"><div class="lab"><span>↑ Upload 58% @ 17.1 MB/s</span>
+    <span>3.32 GB / 5.72 GB</span></div><div class="track"><div class="fillbar up" style="width:58%"></div></div></div>
+    <div class="foot"><span>2026-12-17 14:32</span><span class="chip c-pri">⚡ Transferring</span></div></div>
+    <div class="card"><div class="fn"><span>movie.2026.2160p.WEB-DL.mkv</span><span class="sz">14.20 GB</span></div>
+    <div class="lane"><div class="lab"><span>↓ Download 21% @ 0 B/s</span>
+    <span>2.98 GB / 14.20 GB</span></div><div class="track"><div class="fillbar" style="width:21%"></div></div></div>
+    <div class="lane"><div class="lab"><span>↑ Upload 19% @ 0 B/s</span>
+    <span>2.70 GB / 14.20 GB</span></div><div class="track"><div class="fillbar up" style="width:19%"></div></div></div>
+    <div class="foot"><span>2026-12-17 13:05</span><span><span class="chip c-amb">❚❚ Paused</span>
+    <span class="btn b-ton" style="padding:8px 14px;margin-left:8px">▶ Resume</span></span></div></div>
+    <div class="swipe"><div class="act">📌 Prioritize</div><div class="card">
+    <div class="fn"><span>dataset-backup.tar.zst</span><span class="sz">842 MB</span></div>
+    <div class="foot"><span>swipe → prioritize · swipe ← pause</span><span class="chip c-ter">◷ Queued</span></div></div></div>
+    </div><div class="cap">Active — dark</div></div><div><div class="phone dark">
+    <div class="bar"><div class="disc">⚙</div><div style="flex:1"><div class="title">URL2Server</div>
+    <div class="subtitle">Stream URLs straight to your server</div></div><div class="disc fill">+</div></div>
+    <div class="tabs"><div>Active · 2</div><div class="on">History · 3</div></div><div class="card"><div class="fn"><span>firmware-v2.1.bin</span><span class="sz">48.0 MB</span></div>
+      <div class="path" style="margin-top:8px">→ Home router · ftp://192.168.1.1:21/movies/</div>
+      
+      <div class="foot"><span>2026-12-16 22:41</span><span class="chip c-pri">✓ Completed</span></div></div><div class="card"><div class="fn"><span>old-backup.zip</span><span class="sz">1.90 GB</span></div>
+      <div class="path" style="margin-top:8px">→ Home router · ftp://192.168.1.1:21/movies/</div>
+      
+      <div class="foot"><span>2026-12-16 22:41</span><span class="chip c-mut">✕ Cancelled</span></div></div><div class="card"><div class="fn"><span>broken-link.iso</span><span class="sz">?</span></div>
+      <div class="path" style="margin-top:8px">→ Home router · ftp://192.168.1.1:21/movies/</div>
+      <div style="color:#ff8a80;font-size:12px;margin-top:4px">Connection timed out after 3 retries</div>
+      <div class="foot"><span>2026-12-16 22:41</span><span class="chip c-err">! Failed</span></div></div>
+    <div class="swipe"><div class="card" style="border-radius:20px 0 0 20px">
+    <div class="fn"><span>photos-2026.zip</span><span class="sz">3.10 GB</span></div>
+    <div class="foot"><span>swipe ← delete · swipe → path</span></div></div>
+    <div class="act del">🗑 Delete</div></div>
+    </div><div class="cap">History — dark</div></div><div><div class="phone dark" style="padding-top:90px;padding-bottom:90px">
+    <div class="dlg"><div class="srv"><div class="sdisc">↓</div><div>
+    <div class="title" style="font-size:19px">Add file</div>
+    <div class="subtitle">Streams to your server, nothing stored here</div></div></div>
+    <div class="field">🔗&nbsp; <b>https://example.com/file.iso</b></div>
+    <div class="field">🗄&nbsp; <b>Home router</b><span style="float:right">▾</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+    <span class="btn b-txt">Cancel</span><span><span class="btn b-ton">After Active</span>
+    <span class="btn b-fill" style="margin-left:8px">Start</span></span></div></div>
+    </div><div class="cap">Add dialog — dark</div></div><div><div class="phone dark">
+    <div class="bar"><div class="disc">←</div><div style="flex:1"><div class="title">Settings</div>
+    <div class="subtitle">Servers and transfer health</div></div></div>
+    <div class="tabs"><div class="on">Servers</div><div>Health checks</div></div>
+    <div class="card"><div class="srv"><div class="sdisc">🗄</div><div style="flex:1">
+    <b>Home router</b><div class="path">ftp://192.168.1.1:21/movies/</div>
+    <span class="chip c-sec">FTP</span> <span class="chip c-pri">✓ Resume supported</span></div><span>✎</span></div></div>
+    <div class="card"><div class="srv"><div class="sdisc">🗄</div><div style="flex:1">
+    <b>NAS</b><div class="path">smb://192.168.1.50:445/media/downloads/</div>
+    <span class="chip c-sec">SMB</span> <span class="chip c-mut">◷ No resume · fallback</span></div><span>✎</span></div></div>
+    <div style="height:70px"></div><div class="fab">+ Add server</div><div style="clear:both"></div>
+    </div><div class="cap">Settings · Servers — dark</div></div><div><div class="phone dark">
+    <div class="bar"><div class="disc">←</div><div style="flex:1"><div class="title">Settings</div>
+    <div class="subtitle">Servers and transfer health</div></div></div>
+    <div class="tabs"><div>Servers</div><div class="on">Health checks</div></div>
+    <div class="card"><div class="hrow"><div class="sdisc" style="width:40px;height:40px">⚡</div>
+      <div class="grow"><b>Notifications</b><small>Live download/upload progress and failure alerts.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">◷</div>
+      <div class="grow"><b>Battery unrestricted</b><small>So Android does not kill long transfers.</small></div><span class="btn b-ton" style="padding:8px 16px">Fix</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">≋</div>
+      <div class="grow"><b>Internet</b><small>Download from URLs and upload to your servers.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">↓</div>
+      <div class="grow"><b>Foreground service</b><small>Keeps transfers alive with a progress notification.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">▶</div>
+      <div class="grow"><b>Start on boot</b><small>Auto-resume transfers after the phone restarts.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">🔒</div>
+      <div class="grow"><b>Wake lock</b><small>Keeps the CPU awake while a transfer runs.</small></div><span class="chip c-pri">✓ Ready</span></div></div>
+    <div class="card"><div class="srv"><div class="sdisc" style="width:40px;height:40px">⬇</div>
+    <div><b>URL2Server 2026.12.17-15.04</b><div class="path" style="color:var(--pri)">github.com/moos-labs/URL2Server</div></div></div></div>
+    </div><div class="cap">Settings · Health — dark</div></div><div><div class="phone dark">
+    <div class="bar"><div class="disc">←</div><div style="flex:1"><div class="title">Edit server</div>
+    <div class="subtitle">FTP · SMB · SFTP · WebDAV</div></div></div>
+    <div class="sec">CONNECTION</div>
+    <div class="field">🗄&nbsp; <b>FTP</b><span style="float:right">▾</span></div>
+    <div class="field">🏷&nbsp; <b>Home router</b></div>
+    <div class="side"><div class="field">≋&nbsp; <b>192.168.1.1</b></div><span class="btn b-ton">⌕ Scan</span></div>
+    <div class="field">#&nbsp; <b>21</b></div>
+    <div class="sec">CREDENTIALS</div>
+    <div class="field">👤&nbsp; <b>admin</b></div>
+    <div class="field">🔒&nbsp; <b>••••••••</b><span style="float:right">👁</span></div>
+    <div class="sec">DESTINATION</div>
+    <div class="side"><div class="field">📁&nbsp; <b>/movies/</b></div><span class="btn b-ton">📁 Browse</span></div>
+    <div class="btn b-fill" style="display:block;text-align:center;margin-top:20px">✓ Save server</div>
+    <div class="btn b-out" style="display:block;text-align:center;margin-top:10px">Cancel</div>
+    </div><div class="cap">Server edit — dark</div></div><div><div class="phone dark" style="padding-top:60px;padding-bottom:60px">
+    <div class="dlg"><div class="title" style="font-size:18px">/movies/</div>
+    <div class="card" style="margin-top:12px"><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>..</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>action/</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>comedy/</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>documentaries/</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>kids/</b></div></div></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+    <span class="btn b-txt">Close</span><span class="btn b-fill">Select this folder</span></div></div>
+    <div class="empty"><div class="ic">⬇</div><h3>No active transfers</h3>
+    <p>Add a file URL and it streams directly to your server — nothing is stored on this phone.</p>
+    <span class="btn b-ton">+ Add file</span></div>
+    </div><div class="cap">Browse picker + empty state — dark</div></div></div>
+<h2>Light</h2><div class="row"><div><div class="phone light">
+    <div class="bar"><div class="disc">⚙</div><div style="flex:1"><div class="title">URL2Server</div>
+    <div class="subtitle">Stream URLs straight to your server</div></div><div class="disc fill">+</div></div>
+    <div class="tabs"><div class="on">Active · 2</div><div>History · 3</div></div>
+    <div class="card"><div class="fn"><span><span class="pin">📌</span> ubuntu-24.04.1-desktop-amd64.iso</span><span class="sz">5.72 GB</span></div>
+    <div class="lane"><div class="lab"><span>↓ Download 62% @ 18.4 MB/s</span>
+    <span>3.55 GB / 5.72 GB</span></div><div class="track"><div class="fillbar" style="width:62%"></div></div></div>
+    <div class="lane"><div class="lab"><span>↑ Upload 58% @ 17.1 MB/s</span>
+    <span>3.32 GB / 5.72 GB</span></div><div class="track"><div class="fillbar up" style="width:58%"></div></div></div>
+    <div class="foot"><span>2026-12-17 14:32</span><span class="chip c-pri">⚡ Transferring</span></div></div>
+    <div class="card"><div class="fn"><span>movie.2026.2160p.WEB-DL.mkv</span><span class="sz">14.20 GB</span></div>
+    <div class="lane"><div class="lab"><span>↓ Download 21% @ 0 B/s</span>
+    <span>2.98 GB / 14.20 GB</span></div><div class="track"><div class="fillbar" style="width:21%"></div></div></div>
+    <div class="lane"><div class="lab"><span>↑ Upload 19% @ 0 B/s</span>
+    <span>2.70 GB / 14.20 GB</span></div><div class="track"><div class="fillbar up" style="width:19%"></div></div></div>
+    <div class="foot"><span>2026-12-17 13:05</span><span><span class="chip c-amb">❚❚ Paused</span>
+    <span class="btn b-ton" style="padding:8px 14px;margin-left:8px">▶ Resume</span></span></div></div>
+    <div class="swipe"><div class="act">📌 Prioritize</div><div class="card">
+    <div class="fn"><span>dataset-backup.tar.zst</span><span class="sz">842 MB</span></div>
+    <div class="foot"><span>swipe → prioritize · swipe ← pause</span><span class="chip c-ter">◷ Queued</span></div></div></div>
+    </div><div class="cap">Active — light</div></div><div><div class="phone light">
+    <div class="bar"><div class="disc">⚙</div><div style="flex:1"><div class="title">URL2Server</div>
+    <div class="subtitle">Stream URLs straight to your server</div></div><div class="disc fill">+</div></div>
+    <div class="tabs"><div>Active · 2</div><div class="on">History · 3</div></div><div class="card"><div class="fn"><span>firmware-v2.1.bin</span><span class="sz">48.0 MB</span></div>
+      <div class="path" style="margin-top:8px">→ Home router · ftp://192.168.1.1:21/movies/</div>
+      
+      <div class="foot"><span>2026-12-16 22:41</span><span class="chip c-pri">✓ Completed</span></div></div><div class="card"><div class="fn"><span>old-backup.zip</span><span class="sz">1.90 GB</span></div>
+      <div class="path" style="margin-top:8px">→ Home router · ftp://192.168.1.1:21/movies/</div>
+      
+      <div class="foot"><span>2026-12-16 22:41</span><span class="chip c-mut">✕ Cancelled</span></div></div><div class="card"><div class="fn"><span>broken-link.iso</span><span class="sz">?</span></div>
+      <div class="path" style="margin-top:8px">→ Home router · ftp://192.168.1.1:21/movies/</div>
+      <div style="color:#ff8a80;font-size:12px;margin-top:4px">Connection timed out after 3 retries</div>
+      <div class="foot"><span>2026-12-16 22:41</span><span class="chip c-err">! Failed</span></div></div>
+    <div class="swipe"><div class="card" style="border-radius:20px 0 0 20px">
+    <div class="fn"><span>photos-2026.zip</span><span class="sz">3.10 GB</span></div>
+    <div class="foot"><span>swipe ← delete · swipe → path</span></div></div>
+    <div class="act del">🗑 Delete</div></div>
+    </div><div class="cap">History — light</div></div><div><div class="phone light" style="padding-top:90px;padding-bottom:90px">
+    <div class="dlg"><div class="srv"><div class="sdisc">↓</div><div>
+    <div class="title" style="font-size:19px">Add file</div>
+    <div class="subtitle">Streams to your server, nothing stored here</div></div></div>
+    <div class="field">🔗&nbsp; <b>https://example.com/file.iso</b></div>
+    <div class="field">🗄&nbsp; <b>Home router</b><span style="float:right">▾</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+    <span class="btn b-txt">Cancel</span><span><span class="btn b-ton">After Active</span>
+    <span class="btn b-fill" style="margin-left:8px">Start</span></span></div></div>
+    </div><div class="cap">Add dialog — light</div></div><div><div class="phone light">
+    <div class="bar"><div class="disc">←</div><div style="flex:1"><div class="title">Settings</div>
+    <div class="subtitle">Servers and transfer health</div></div></div>
+    <div class="tabs"><div class="on">Servers</div><div>Health checks</div></div>
+    <div class="card"><div class="srv"><div class="sdisc">🗄</div><div style="flex:1">
+    <b>Home router</b><div class="path">ftp://192.168.1.1:21/movies/</div>
+    <span class="chip c-sec">FTP</span> <span class="chip c-pri">✓ Resume supported</span></div><span>✎</span></div></div>
+    <div class="card"><div class="srv"><div class="sdisc">🗄</div><div style="flex:1">
+    <b>NAS</b><div class="path">smb://192.168.1.50:445/media/downloads/</div>
+    <span class="chip c-sec">SMB</span> <span class="chip c-mut">◷ No resume · fallback</span></div><span>✎</span></div></div>
+    <div style="height:70px"></div><div class="fab">+ Add server</div><div style="clear:both"></div>
+    </div><div class="cap">Settings · Servers — light</div></div><div><div class="phone light">
+    <div class="bar"><div class="disc">←</div><div style="flex:1"><div class="title">Settings</div>
+    <div class="subtitle">Servers and transfer health</div></div></div>
+    <div class="tabs"><div>Servers</div><div class="on">Health checks</div></div>
+    <div class="card"><div class="hrow"><div class="sdisc" style="width:40px;height:40px">⚡</div>
+      <div class="grow"><b>Notifications</b><small>Live download/upload progress and failure alerts.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">◷</div>
+      <div class="grow"><b>Battery unrestricted</b><small>So Android does not kill long transfers.</small></div><span class="btn b-ton" style="padding:8px 16px">Fix</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">≋</div>
+      <div class="grow"><b>Internet</b><small>Download from URLs and upload to your servers.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">↓</div>
+      <div class="grow"><b>Foreground service</b><small>Keeps transfers alive with a progress notification.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">▶</div>
+      <div class="grow"><b>Start on boot</b><small>Auto-resume transfers after the phone restarts.</small></div><span class="chip c-pri">✓ Ready</span></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px">🔒</div>
+      <div class="grow"><b>Wake lock</b><small>Keeps the CPU awake while a transfer runs.</small></div><span class="chip c-pri">✓ Ready</span></div></div>
+    <div class="card"><div class="srv"><div class="sdisc" style="width:40px;height:40px">⬇</div>
+    <div><b>URL2Server 2026.12.17-15.04</b><div class="path" style="color:var(--pri)">github.com/moos-labs/URL2Server</div></div></div></div>
+    </div><div class="cap">Settings · Health — light</div></div><div><div class="phone light">
+    <div class="bar"><div class="disc">←</div><div style="flex:1"><div class="title">Edit server</div>
+    <div class="subtitle">FTP · SMB · SFTP · WebDAV</div></div></div>
+    <div class="sec">CONNECTION</div>
+    <div class="field">🗄&nbsp; <b>FTP</b><span style="float:right">▾</span></div>
+    <div class="field">🏷&nbsp; <b>Home router</b></div>
+    <div class="side"><div class="field">≋&nbsp; <b>192.168.1.1</b></div><span class="btn b-ton">⌕ Scan</span></div>
+    <div class="field">#&nbsp; <b>21</b></div>
+    <div class="sec">CREDENTIALS</div>
+    <div class="field">👤&nbsp; <b>admin</b></div>
+    <div class="field">🔒&nbsp; <b>••••••••</b><span style="float:right">👁</span></div>
+    <div class="sec">DESTINATION</div>
+    <div class="side"><div class="field">📁&nbsp; <b>/movies/</b></div><span class="btn b-ton">📁 Browse</span></div>
+    <div class="btn b-fill" style="display:block;text-align:center;margin-top:20px">✓ Save server</div>
+    <div class="btn b-out" style="display:block;text-align:center;margin-top:10px">Cancel</div>
+    </div><div class="cap">Server edit — light</div></div><div><div class="phone light" style="padding-top:60px;padding-bottom:60px">
+    <div class="dlg"><div class="title" style="font-size:18px">/movies/</div>
+    <div class="card" style="margin-top:12px"><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>..</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>action/</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>comedy/</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>documentaries/</b></div></div><div class="hrow"><div class="sdisc" style="width:40px;height:40px;background:var(--secc);color:var(--onsecc)">📁</div>
+      <div class="grow"><b>kids/</b></div></div></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+    <span class="btn b-txt">Close</span><span class="btn b-fill">Select this folder</span></div></div>
+    <div class="empty"><div class="ic">⬇</div><h3>No active transfers</h3>
+    <p>Add a file URL and it streams directly to your server — nothing is stored on this phone.</p>
+    <span class="btn b-ton">+ Add file</span></div>
+    </div><div class="cap">Browse picker + empty state — light</div></div></div>
+</body></html>

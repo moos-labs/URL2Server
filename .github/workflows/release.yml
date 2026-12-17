@@ -13,7 +13,7 @@ jobs:
         id: ver
         run: |
           VERSION=$(TZ=Africa/Cairo date +%Y.%m.%d-%H.%M)
-          CODE=$(TZ=Africa/Cairo date +%y%m%d%H%M)
+          CODE=$(( $(date +%s) / 60 ))
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION ($CODE)"

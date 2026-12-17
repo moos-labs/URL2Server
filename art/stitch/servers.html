@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings - URL2Server</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#2edec4",
+            "on-secondary-container": "#5b3800",
+            "error-container": "#93000a",
+            "on-primary": "#003730",
+            "on-primary-container": "#006054",
+            "surface-bright": "#313a48",
+            "secondary-fixed": "#ffddb8",
+            "on-secondary-fixed-variant": "#653e00",
+            "on-secondary-fixed": "#2a1700",
+            "surface-container-low": "#131c29",
+            "surface-container": "#17202d",
+            "inverse-primary": "#006b5d",
+            "on-error-container": "#ffdad6",
+            "on-secondary": "#472a00",
+            "on-surface-variant": "#bacac5",
+            "on-tertiary": "#442c00",
+            "on-error": "#690005",
+            "on-surface": "#dae3f6",
+            "tertiary-fixed": "#ffddb0",
+            "surface-container-lowest": "#060e1b",
+            "outline-variant": "#3b4a46",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#281800",
+            "on-background": "#dae3f6",
+            "on-primary-fixed-variant": "#005046",
+            "surface-dim": "#0b1421",
+            "surface": "#0b1421",
+            "primary-fixed": "#59fbe0",
+            "surface-tint": "#2edec4",
+            "inverse-surface": "#dae3f6",
+            "background": "#0b1421",
+            "on-tertiary-fixed-variant": "#614000",
+            "tertiary-fixed-dim": "#fbbb55",
+            "surface-container-high": "#222a38",
+            "surface-container-highest": "#2d3544",
+            "inverse-on-surface": "#28313f",
+            "tertiary": "#ffe2bc",
+            "primary": "#5fffe4",
+            "secondary": "#ffb95f",
+            "primary-container": "#36e2c8",
+            "on-tertiary-container": "#744d00",
+            "tertiary-container": "#ffbf58",
+            "surface-variant": "#2d3544",
+            "secondary-container": "#ee9800",
+            "secondary-fixed-dim": "#ffb95f",
+            "on-primary-fixed": "#00201b",
+            "outline": "#85948f"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.25rem",
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "1.75rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex justify-center selection:bg-primary-container selection:text-on-primary">
+<!-- Mobile App Shell -->
+<div class="w-full max-w-md min-h-screen bg-surface flex flex-col relative overflow-x-hidden">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-30 bg-surface flex items-center justify-between px-margin py-space-md">
+<div class="flex items-center gap-space-md">
+<button aria-label="Back" class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">Settings</h1>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant/60 flex items-center justify-center text-primary-container" title="URL2Server">
+<span class="material-symbols-outlined text-[22px]" data-icon="dns">dns</span>
+</div>
+</header>
+<!-- Material 3 Primary Tab Bar -->
+<nav aria-label="Settings sections" class="bg-surface sticky top-[72px] z-20 flex w-full">
+<button class="flex-1 relative py-3.5 flex flex-col items-center justify-center text-primary-container font-label-lg text-label-lg transition-colors duration-150" id="tab-servers" onclick="switchTab('servers')" type="button">
+<span>Servers</span>
+<span class="absolute bottom-0 w-16 h-[3px] rounded-t-full bg-primary-container transition-all duration-200" id="indicator-servers"></span>
+</button>
+<button class="flex-1 relative py-3.5 flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors duration-150" id="tab-health" onclick="switchTab('health')" type="button">
+<span>Health checks</span>
+<span class="absolute bottom-0 w-16 h-[3px] rounded-t-full bg-primary-container opacity-0 transition-all duration-200" id="indicator-health"></span>
+</button>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 px-margin pt-space-lg pb-28">
+<!-- Servers Tab Panel -->
+<section class="space-y-gutter" id="panel-servers">
+<!-- Card 1: Home router (FTP) with subtle swipe-right/left visual hint -->
+<div class="relative rounded-[20px] overflow-hidden bg-surface-container-lowest">
+<!-- Revealed Swipe Action Underlay (Left: Edit, Right: Delete) -->
+<div class="absolute inset-0 flex items-center justify-between px-5 pointer-events-none">
+<div class="flex items-center gap-1.5 text-primary-container">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+<span class="font-label-sm text-label-sm">Edit</span>
+</div>
+<div class="flex items-center gap-1.5 text-error">
+<span class="font-label-sm text-label-sm">Delete</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</div>
+</div>
+<!-- Foreground Card (slightly offset to hint swipe-to-delete/edit) -->
+<article class="relative bg-surface-container-low border border-outline-variant/60 rounded-[20px] p-space-lg -translate-x-3 transition-transform duration-200 hover:translate-x-0 cursor-pointer">
+<div class="flex items-center justify-between gap-3 mb-2.5">
+<div class="flex items-center gap-2.5 min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Home router</h2>
+</div>
+<span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container/15 text-primary-container font-label-sm text-label-sm">
+                FTP
+              </span>
+</div>
+<div class="space-y-1">
+<p class="font-body-md text-body-md text-on-surface-variant truncate">/usb1_1_1/Movies/</p>
+<p class="font-body-sm text-body-sm text-outline tabular-nums">192.168.1.1:21</p>
+</div>
+</article>
+</div>
+<!-- Card 2: Media NAS (SMB) with subtle swipe-left visual hint -->
+<div class="relative rounded-[20px] overflow-hidden bg-surface-container-lowest">
+<!-- Revealed Swipe Action Underlay -->
+<div class="absolute inset-0 flex items-center justify-between px-5 pointer-events-none">
+<div class="flex items-center gap-1.5 text-primary-container">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+<span class="font-label-sm text-label-sm">Edit</span>
+</div>
+<div class="flex items-center gap-1.5 text-error">
+<span class="font-label-sm text-label-sm">Delete</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</div>
+</div>
+<!-- Foreground Card -->
+<article class="relative bg-surface-container-low border border-outline-variant/60 rounded-[20px] p-space-lg translate-x-2 transition-transform duration-200 hover:translate-x-0 cursor-pointer">
+<div class="flex items-center justify-between gap-3 mb-2.5">
+<div class="flex items-center gap-2.5 min-w-0">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Media NAS</h2>
+</div>
+<span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-container/15 text-primary-container font-label-sm text-label-sm">
+                SMB
+              </span>
+</div>
+<div class="space-y-1">
+<p class="font-body-md text-body-md text-on-surface-variant truncate">/volume1/Media/</p>
+<p class="font-body-sm text-body-sm text-outline tabular-nums">192.168.1.10:445</p>
+</div>
+</article>
+</div>
+<!-- Subtle Swipe Gesture Hint -->
+<div class="flex items-center justify-center gap-2 pt-2 text-outline">
+<span class="material-symbols-outlined text-[16px]" data-icon="swipe">swipe</span>
+<span class="font-body-sm text-body-sm">Swipe cards left or right to edit or delete</span>
+</div>
+</section>
+<!-- Health Checks Tab Panel (Hidden by default) -->
+<section class="hidden space-y-gutter" id="panel-health">
+<div class="bg-surface-container-low border border-outline-variant/60 rounded-[20px] p-space-lg space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Periodic server ping</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Verify server reachability before queueing</p>
+</div>
+<button aria-checked="true" class="w-12 h-7 rounded-full bg-primary-container p-1 transition-colors duration-200 flex items-center" onclick="this.setAttribute('aria-checked', this.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); this.classList.toggle('bg-primary-container'); this.classList.toggle('bg-surface-container-highest'); this.firstElementChild.classList.toggle('translate-x-5'); this.firstElementChild.classList.toggle('bg-on-primary'); this.firstElementChild.classList.toggle('bg-on-surface-variant');" role="switch" type="button">
+<span class="w-5 h-5 rounded-full bg-on-primary translate-x-5 transition-transform duration-200"></span>
+</button>
+</div>
+<div class="pt-3 border-t border-outline-variant/40 flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">Check interval</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums">Every 15 min</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body-md text-body-md text-on-surface-variant">Connection timeout</span>
+<span class="font-label-md text-label-md text-on-surface tabular-nums">5,000 ms</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Floating Action Button -->
+<button aria-label="Add server" class="fixed bottom-6 right-5 md:right-[calc(50%-224px+20px)] z-40 w-14 h-14 rounded-2xl bg-primary-container text-on-primary flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.45)] hover:bg-primary active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[28px]" data-icon="add">add</span>
+</button>
+</div>
+<script>
+    function switchTab(tab) {
+      const serversTab = document.getElementById('tab-servers');
+      const healthTab = document.getElementById('tab-health');
+      const serversInd = document.getElementById('indicator-servers');
+      const healthInd = document.getElementById('indicator-health');
+      const serversPanel = document.getElementById('panel-servers');
+      const healthPanel = document.getElementById('panel-health');
+
+      if (tab === 'servers') {
+        serversTab.classList.add('text-primary-container');
+        serversTab.classList.remove('text-on-surface-variant');
+        healthTab.classList.remove('text-primary-container');
+        healthTab.classList.add('text-on-surface-variant');
+
+        serversInd.classList.remove('opacity-0');
+        healthInd.classList.add('opacity-0');
+
+        serversPanel.classList.remove('hidden');
+        healthPanel.classList.add('hidden');
+      } else {
+        healthTab.classList.add('text-primary-container');
+        healthTab.classList.remove('text-on-surface-variant');
+        serversTab.classList.remove('text-primary-container');
+        serversTab.classList.add('text-on-surface-variant');
+
+        healthInd.classList.remove('opacity-0');
+        serversInd.classList.add('opacity-0');
+
+        healthPanel.classList.remove('hidden');
+        serversPanel.classList.add('hidden');
+      }
+    }
+  </script>
+</body></html>

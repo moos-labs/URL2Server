@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -36,7 +37,7 @@ class ServerEditActivity : AppCompatActivity() {
         val s = existing ?: Server()
 
         val (protocolLayout, protoAuto) =
-            dropdownField("Protocol", R.drawable.ic_server)
+            dropdownField("Protocol", R.drawable.ic_server_rack)
         protocolField = protoAuto.apply {
             setAdapter(ArrayAdapter(this@ServerEditActivity,
                 android.R.layout.simple_dropdown_item_1line,
@@ -49,9 +50,9 @@ class ServerEditActivity : AppCompatActivity() {
                     portField.setFieldText(proto.defaultPort.toString())
             }
         }
-        nameField = textField("Name (e.g. Home router)",
+        nameField = textField("Home router",
             iconRes = R.drawable.ic_label).apply { setFieldText(s.name) }
-        hostField = textField("Server (host or IP)",
+        hostField = textField("192.168.1.1",
             iconRes = R.drawable.ic_wifi).apply { setFieldText(s.host) }
         portField = textField("Port", InputType.TYPE_CLASS_NUMBER,
             R.drawable.ic_numbers).apply { setFieldText(s.port.toString()) }
@@ -63,45 +64,60 @@ class ServerEditActivity : AppCompatActivity() {
             setFieldText(s.password)
             endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
         }
-        pathField = textField("Path", iconRes = R.drawable.ic_folder)
+        pathField = textField("/usb1_1/Movies/", iconRes = R.drawable.ic_folder_outline)
             .apply { setFieldText(Paths.normalizeDir(s.path)) }
 
-        fun sideBtn(label: String, icon: Int, action: () -> Unit) =
-            tonalBtn(label, icon, action).apply {
+        // Scan/Browse tonal chips INSIDE the host/path fields, right side.
+        fun fieldWithChip(field: TextInputLayout, label: String,
+                          action: () -> Unit): android.widget.FrameLayout {
+            field.editText?.setPadding(field.editText!!.paddingLeft,
+                field.editText!!.paddingTop, dp(92), field.editText!!.paddingBottom)
+            return android.widget.FrameLayout(this).apply {
+                addView(field, android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT))
+                addView(chipBtn(label, action),
+                    android.widget.FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, dp(36),
+                        Gravity.CENTER_VERTICAL or Gravity.END).apply {
+                        rightMargin = dp(8) })
                 layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(56))
-                    .apply { leftMargin = dp(10); topMargin = dp(6) }
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT)
             }
+        }
 
-        val top = topBar(
-            title = if (existing == null) "Add server" else "Edit server",
-            subtitle = "FTP · SMB · SFTP · WebDAV",
-            leading = iconBtn(R.drawable.ic_back, "Back", tonal = true) { finish() }
-        ).apply { setPadding(dp(16), dp(12), dp(16), dp(4)) }
+        val top = subTopBar("Add / Edit Server") { finish() }
 
+        // Form inside an outlined card; label above each outlined field.
+        val formCard = card().apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(vbox(
+                fieldLabel("Protocol").apply { setPadding(dp(2), 0, dp(2), dp(6)) },
+                protocolLayout,
+                fieldLabel("Name"), nameField,
+                fieldLabel("Server host"),
+                fieldWithChip(hostField, "Scan") { scan() },
+                fieldLabel("Port"), portField,
+                fieldLabel("Username"), userField,
+                fieldLabel("Password"), passField,
+                fieldLabel("Path"),
+                fieldWithChip(pathField, "Browse") {
+                    browse(Paths.normalizeDir(pathField.fieldText())) }
+            ).apply { setPadding(dp(18), dp(18), dp(18), dp(18)) })
+        }
         val form = vbox(
-            sectionHeader("Connection"),
-            protocolLayout, nameField,
-            hbox(hostField.apply { layoutParams = weight() },
-                sideBtn("Scan", R.drawable.ic_search) { scan() }),
-            portField,
-            sectionHeader("Credentials"),
-            userField, passField,
-            sectionHeader("Destination"),
-            hbox(pathField.apply { layoutParams = weight() },
-                sideBtn("Browse", R.drawable.ic_folder) {
-                    browse(Paths.normalizeDir(pathField.fieldText())) }),
-            spacer(20),
-            btn("Save server", R.drawable.ic_check) { save() }.apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
-            },
-            outlinedBtn("Cancel") { finish() }.apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
-                    .apply { topMargin = dp(10) }
-            }
-        ).apply { setPadding(dp(16), 0, dp(16), dp(24)) }
+            formCard,
+            hbox(
+                outlinedBtn("Cancel") { finish() }.apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f) },
+                btn("Save") { save() }.apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f)
+                        .apply { leftMargin = dp(12) } }
+            ).apply { setPadding(0, dp(16), 0, 0) }
+        ).apply { setPadding(dp(16), dp(8), dp(16), dp(24)) }
 
         setContentView(vbox(top,
             ScrollView(this).apply {
@@ -176,49 +192,102 @@ class ServerEditActivity : AppCompatActivity() {
                 val items = (if (current != "/") listOf("..") else emptyList()) +
                     dirs.map { "$it/" }
                 var dlg: androidx.appcompat.app.AlertDialog? = null
-                val rows = vbox().apply { setPadding(dp(12), dp(4), dp(12), dp(4)) }
+                val rows = vbox()
                 if (items.isEmpty()) rows.addView(text(
                     "No subfolders here.", Type.bodyMedium,
                     com.google.android.material.R.attr.colorOnSurfaceVariant)
-                    .apply { setPadding(dp(12), dp(16), dp(12), dp(16)) })
+                    .apply { setPadding(dp(20), dp(16), dp(20), dp(16)) })
                 items.forEach { item ->
+                    val isUp = item == ".."
                     rows.addView(hbox(
-                        iconDisc(R.drawable.ic_folder, discDp = 40, iconDp = 20,
-                            bgAttr = com.google.android.material.R.attr.colorSecondaryContainer,
-                            fgAttr = com.google.android.material.R.attr.colorOnSecondaryContainer),
-                        text(item, Type.bodyLarge).apply {
-                            layoutParams = weight(); setPadding(dp(14), 0, 0, 0)
-                            maxLines = 1
-                            ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                        ImageView(this).apply {
+                            setImageResource(if (isUp) R.drawable.ic_folder_up
+                                else R.drawable.ic_folder_outline)
+                            imageTintList = android.content.res.ColorStateList
+                                .valueOf(role(if (isUp)
+                                    com.google.android.material.R.attr.colorOnSurfaceVariant
+                                else com.google.android.material.R.attr.colorPrimary))
+                            contentDescription = null
+                            importantForAccessibility =
+                                View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            layoutParams = LinearLayout.LayoutParams(dp(26), dp(26))
+                        },
+                        text(if (isUp) ".." else item.trimEnd('/'), Type.bodyLarge)
+                            .apply {
+                                layoutParams = weight()
+                                setPadding(dp(16), 0, dp(8), 0)
+                                maxLines = 1
+                                ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                            },
+                        if (isUp) chip("Up",
+                            role(com.google.android.material.R.attr.colorSurfaceContainerHigh),
+                            role(com.google.android.material.R.attr.colorOnSurfaceVariant))
+                        else ImageView(this).apply {
+                            setImageResource(R.drawable.ic_chevron)
+                            imageTintList = android.content.res.ColorStateList
+                                .valueOf(role(
+                                    com.google.android.material.R.attr.colorOnSurfaceVariant))
+                            contentDescription = null
+                            importantForAccessibility =
+                                View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
                         }
                     ).apply {
                         minimumHeight = dp(56)
-                        setPadding(dp(8), dp(6), dp(8), dp(6))
+                        setPadding(dp(20), dp(6), dp(16), dp(6))
                         isClickable = true; isFocusable = true
-                        contentDescription = "Open folder $item"
+                        contentDescription = if (isUp) "Go up one folder"
+                            else "Open folder $item"
                         val ripple = android.util.TypedValue().also {
                             theme.resolveAttribute(
                                 android.R.attr.selectableItemBackground, it, true) }
                         setBackgroundResource(ripple.resourceId)
                         setOnClickListener {
                             dlg?.dismiss()
-                            browse(if (item == "..") Paths.parentDir(current)
+                            browse(if (isUp) Paths.parentDir(current)
                                    else Paths.joinDir(current, item.trimEnd('/')))
                         }
                     })
                 }
+                fun divider() = View(this).apply {
+                    setBackgroundColor(role(
+                        com.google.android.material.R.attr.colorOutlineVariant))
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+                }
+                val header = hbox(
+                    iconSquare(R.drawable.ic_folder_outline, boxDp = 48, iconDp = 26),
+                    vbox(
+                        text("Current Path", Type.bodySmall,
+                            com.google.android.material.R.attr.colorOnSurfaceVariant),
+                        text(current, Type.titleMedium).apply {
+                            maxLines = 1
+                            ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                        }
+                    ).apply { layoutParams = weight(); setPadding(dp(14), 0, 0, 0) }
+                ).apply { setPadding(dp(20), dp(18), dp(20), dp(16)) }
                 val scroll = ScrollView(this).apply {
                     addView(rows)
                     layoutParams = ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, dp(360))
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(300))
                 }
-                dlg = materialDialog()
-                    .setTitle(current)
-                    .setView(scroll)
-                    .setPositiveButton("Select this folder") { _, _ ->
-                        pathField.setFieldText(current)
+                val buttons = hbox(
+                    View(this).apply { layoutParams = weight() },
+                    textBtn("Cancel") { dlg?.dismiss() }.apply {
+                        minWidth = 0; setPadding(dp(16), 0, dp(16), 0) },
+                    btn("Select") {
+                        pathField.setFieldText(current); dlg?.dismiss()
+                    }.apply {
+                        minWidth = 0; setPadding(dp(24), 0, dp(24), 0)
+                        layoutParams = LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, dp(48))
+                            .apply { leftMargin = dp(8) }
                     }
-                    .setNegativeButton("Close", null).show()
+                ).apply { setPadding(dp(16), dp(12), dp(16), dp(16)) }
+                dlg = materialDialog()
+                    .setView(vbox(header, divider(), scroll, divider(), buttons))
+                    .create()
+                dlg.show()
             }
         }
     }

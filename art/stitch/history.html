@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>URL2Server — History</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#5fffe4",
+            "error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#614000",
+            "error": "#ffb4ab",
+            "on-surface-variant": "#bacac5",
+            "surface-container-high": "#222a38",
+            "tertiary": "#ffe2bc",
+            "secondary": "#ffb95f",
+            "on-tertiary-container": "#744d00",
+            "inverse-on-surface": "#28313f",
+            "on-primary": "#003730",
+            "on-secondary-fixed": "#2a1700",
+            "surface-container": "#17202d",
+            "on-surface": "#dae3f6",
+            "on-primary-fixed-variant": "#005046",
+            "surface-dim": "#0b1421",
+            "surface-container-low": "#131c29",
+            "on-background": "#dae3f6",
+            "secondary-container": "#ee9800",
+            "secondary-fixed": "#ffddb8",
+            "primary-fixed": "#59fbe0",
+            "on-secondary": "#472a00",
+            "on-error-container": "#ffdad6",
+            "tertiary-fixed": "#ffddb0",
+            "tertiary-fixed-dim": "#fbbb55",
+            "primary-container": "#36e2c8",
+            "secondary-fixed-dim": "#ffb95f",
+            "background": "#0b1421",
+            "surface-bright": "#313a48",
+            "surface": "#0b1421",
+            "inverse-primary": "#006b5d",
+            "outline-variant": "#3b4a46",
+            "surface-container-lowest": "#060e1b",
+            "on-primary-fixed": "#00201b",
+            "on-error": "#690005",
+            "on-tertiary-fixed": "#281800",
+            "surface-tint": "#2edec4",
+            "surface-variant": "#2d3544",
+            "primary-fixed-dim": "#2edec4",
+            "tertiary-container": "#ffbf58",
+            "on-primary-container": "#006054",
+            "outline": "#85948f",
+            "inverse-surface": "#dae3f6",
+            "on-tertiary": "#442c00",
+            "on-secondary-fixed-variant": "#653e00",
+            "on-secondary-container": "#5b3800",
+            "surface-container-highest": "#2d3544"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-lg": "1.25rem",
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-xl": "1.75rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-surface dark:bg-surface">
+<div class="flex justify-between items-center w-full px-margin py-space-md">
+<button aria-label="Settings" class="p-2 -ml-2 rounded-full text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary dark:text-primary" data-icon="dns">dns</span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface dark:text-on-surface font-bold tracking-tight">URL2Server</h1>
+</div>
+<button aria-label="Add URL" class="p-2 -mr-2 rounded-full text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+</div>
+<!-- 2-Tab Navigation -->
+<nav aria-label="Transfer views" class="grid grid-cols-2 w-full bg-surface dark:bg-surface px-margin">
+<button class="relative flex items-center justify-center py-3 font-label-lg text-label-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+<span>Active</span>
+</button>
+<button class="relative flex items-center justify-center py-3 font-label-lg text-label-lg text-primary dark:text-primary" type="button">
+<span>History</span>
+<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-[3px] rounded-full bg-primary-container"></span>
+</button>
+</nav>
+</header>
+<!-- Main Content: Vertical List of Transfer History Cards -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-margin pt-space-md pb-28 space-y-space-md">
+<!-- 1. Completed Card -->
+<article class="bg-surface-container-low rounded-[20px] border border-outline-variant/40 p-space-lg space-y-3">
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">ubuntu-24.04-desktop-amd64.iso</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">4.7 GB</p>
+</div>
+<span class="shrink-0 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">SFTP</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-full rounded-full bg-primary-container"></div>
+</div>
+<div class="flex items-center justify-between pt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">17 Dec 2026, 14:32</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">Completed</span>
+</div>
+</article>
+<!-- 2. Swipe-Right Revealed Card (Copy Path) -->
+<div class="relative rounded-[20px] overflow-hidden bg-primary-container">
+<!-- Revealed Left Action Panel -->
+<div class="absolute inset-y-0 left-0 w-28 flex flex-col items-center justify-center gap-1 text-on-primary-container px-2">
+<span class="material-symbols-outlined" data-icon="content_copy">content_copy</span>
+<span class="font-label-sm text-label-sm font-semibold">Copy Path</span>
+</div>
+<!-- Partially Swiped Card -->
+<article class="relative translate-x-24 bg-surface-container-low rounded-[20px] border border-outline-variant/40 p-space-lg space-y-3 shadow-lg">
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">backup-archive-2025.tar.gz</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">1.2 GB</p>
+</div>
+<span class="shrink-0 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">SMB</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-full rounded-full bg-primary-container"></div>
+</div>
+<div class="flex items-center justify-between pt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">16 Dec 2026, 22:15</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">Completed</span>
+</div>
+</article>
+</div>
+<!-- 3. Cancelled Card -->
+<article class="bg-surface-container-low rounded-[20px] border border-outline-variant/40 p-space-lg space-y-3">
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">4k-nature-documentary.mkv</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">8.4 GB</p>
+</div>
+<span class="shrink-0 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">WebDAV</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-full rounded-full bg-outline/50"></div>
+</div>
+<div class="flex items-center justify-between pt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">16 Dec 2026, 18:05</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-variant text-on-surface-variant font-label-sm text-label-sm">Cancelled</span>
+</div>
+</article>
+<!-- 4. Failed Card -->
+<article class="bg-surface-container-low rounded-[20px] border border-outline-variant/40 p-space-lg space-y-3">
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">dataset-v3-images.zip</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">3.1 GB</p>
+</div>
+<span class="shrink-0 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">FTP</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-full rounded-full bg-error"></div>
+</div>
+<div class="flex items-center justify-between pt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">15 Dec 2026, 09:41</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-error-container/40 text-error font-label-sm text-label-sm">Failed</span>
+</div>
+<p class="font-body-sm text-body-sm text-error pt-0.5">Error: Connection timed out (504 Gateway Timeout)</p>
+</article>
+<!-- 5. Swipe-Left Revealed Card (Delete) -->
+<div class="relative rounded-[20px] overflow-hidden bg-error-container">
+<!-- Revealed Right Action Panel -->
+<div class="absolute inset-y-0 right-0 w-28 flex flex-col items-center justify-center gap-1 text-on-error-container px-2">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+<span class="font-label-sm text-label-sm font-semibold">Delete</span>
+</div>
+<!-- Partially Swiped Card -->
+<article class="relative -translate-x-24 bg-surface-container-low rounded-[20px] border border-outline-variant/40 p-space-lg space-y-3 shadow-lg">
+<div class="flex items-start justify-between gap-3">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">podcast-ep-142.mp3</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums mt-0.5">184 MB</p>
+</div>
+<span class="shrink-0 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">SFTP</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full w-full rounded-full bg-primary-container"></div>
+</div>
+<div class="flex items-center justify-between pt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">14 Dec 2026, 11:20</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm">Completed</span>
+</div>
+</article>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Bottom Navigation" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-margin py-space-sm bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-space-lg py-space-xs hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#active">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+<span class="font-label-sm text-label-sm mt-0.5">Active</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-space-lg py-space-xs active:scale-95 transition-transform duration-150" href="#history">
+<span class="material-symbols-outlined" data-icon="history" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="font-label-sm text-label-sm mt-0.5">History</span>
+</a>
+</nav>
+</body></html>

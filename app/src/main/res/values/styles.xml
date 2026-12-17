@@ -65,7 +65,7 @@
 
     <style name="ThemeOverlay.URL2Server.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceMediumComponent">@style/Shape.Large</item>
-        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_low</item>
     </style>
 
     <style name="Widget.URL2Server.Button" parent="Widget.Material3.Button">
@@ -81,20 +81,20 @@
         <item name="strokeColor">@color/outline_variant</item>
     </style>
     <style name="Widget.URL2Server.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxCornerRadiusTopStart">16dp</item>
-        <item name="boxCornerRadiusTopEnd">16dp</item>
-        <item name="boxCornerRadiusBottomStart">16dp</item>
-        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
         <item name="boxStrokeColor">@color/outline_variant</item>
         <item name="hintTextColor">@color/on_surface_variant</item>
         <item name="startIconTint">@color/on_surface_variant</item>
         <item name="endIconTint">@color/on_surface_variant</item>
     </style>
     <style name="Widget.URL2Server.TextInput.Outlined" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxCornerRadiusTopStart">16dp</item>
-        <item name="boxCornerRadiusTopEnd">16dp</item>
-        <item name="boxCornerRadiusBottomStart">16dp</item>
-        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
         <item name="boxStrokeColor">@color/outline_variant</item>
         <item name="hintTextColor">@color/on_surface_variant</item>
         <item name="startIconTint">@color/on_surface_variant</item>

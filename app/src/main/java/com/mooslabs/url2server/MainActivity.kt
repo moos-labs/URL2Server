@@ -41,17 +41,11 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
             android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
 
-        // Spec layout: settings top-left, + top-right (filled disc).
-        val top = topBar(
-            title = "URL2Server",
-            subtitle = "Stream URLs straight to your server",
-            leading = iconBtn(R.drawable.ic_settings, "Settings", tonal = true) {
-                startActivity(Intent(this, SettingsActivity::class.java)) },
-            trailing = iconBtn(R.drawable.ic_add, "Add file", filled = true) {
-                showAddDialog(onAddServer = { url -> pendingUrl = url
-                    addServerLauncher.launch(Intent(this, ServerEditActivity::class.java)) }) }
-        ).apply { setPadding(dp(16), dp(12), dp(16), dp(4)) }
-
+        // Stitch top bar: gear left, rack + title, teal + right.
+        val top = appTopBar(
+            onSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
+            onAdd = { showAddDialog(onAddServer = { url -> pendingUrl = url
+                addServerLauncher.launch(Intent(this, ServerEditActivity::class.java)) }) })
         tabs = SegmentedTabs(this, listOf("Active", "History")) { pos ->
             tab = pos; refresh()
         }
@@ -112,12 +106,8 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
 
     private fun refresh() {
         if (!::adapter.isInitialized) return
-        val all = Store(this).transfers()
-        val activeCount = all.count {
-            it.state in listOf(TState.RUNNING, TState.PAUSED, TState.QUEUED) }
-        val historyCount = all.size - activeCount
-        tabs.setLabel(0, if (activeCount > 0) "Active · $activeCount" else "Active")
-        tabs.setLabel(1, if (historyCount > 0) "History · $historyCount" else "History")
+        tabs.setLabel(0, "Active")
+        tabs.setLabel(1, "History")
         val items = items()
         adapter.servers = Store(this).servers().associateBy { it.id }
         adapter.submit(items)
@@ -146,14 +136,17 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
                     val paused = t?.state == TState.PAUSED
                     drawSwipe(c, vh.itemView, dX,
                         if (t?.prioritized == true) "Unprioritize" else "Prioritize",
-                        R.drawable.ic_pin, swipePositive,
+                        R.drawable.ic_pin, swipePrioritizeBg,
                         if (paused) "Cancel" else "Pause",
                         if (paused) R.drawable.ic_close else R.drawable.ic_pause,
-                        if (paused) swipeDestructive else swipeNeutral)
+                        if (paused) swipeDeleteBg else swipePauseBg,
+                        rightFg = swipePrioritizeFg,
+                        leftFg = if (paused) android.graphics.Color.WHITE else swipePauseFg)
                 } else {
                     drawSwipe(c, vh.itemView, dX,
-                        "Path", R.drawable.ic_folder, swipePositive,
-                        "Delete", R.drawable.ic_delete, swipeDestructive)
+                        "Copy Path", R.drawable.ic_copy, swipeCopyBg,
+                        "Delete", R.drawable.ic_delete, swipeDeleteBg,
+                        rightFg = swipeCopyFg)
                 }
                 super.onChildDraw(c, rv, vh, dX, dY, state, active)
             }
@@ -277,7 +270,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
             }
             val size = text("", Type.labelLarge,
-                com.google.android.material.R.attr.colorPrimary).apply {
+                com.google.android.material.R.attr.colorOnSurfaceVariant).apply {
                 setPadding(dp(12), 0, 0, 0)
             }
             val dlBar = LabeledBar(this@MainActivity, upload = false)
@@ -295,7 +288,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
                 com.google.android.material.R.attr.colorError).apply {
                 setPadding(0, dp(6), 0, 0); visibility = View.GONE
             }
-            val resumeBtn = tonalBtn("Resume", R.drawable.ic_play) {}.apply {
+            val resumeBtn = btn("Resume") {}.apply {
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, dp(40))
                     .apply { leftMargin = dp(8) }
@@ -303,7 +296,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
             init {
                 val col = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(dp(16), dp(14), dp(16), dp(14))
+                    setPadding(dp(18), dp(16), dp(18), dp(16))
                 }
                 col.addView(hbox(pin, name.apply { layoutParams = weight() }, size))
                 col.addView(dlBar); col.addView(ulBar); col.addView(dest)
@@ -326,28 +319,24 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
             h.size.text = Fmt.size(t.totalSize)
             val (dlBps, ulBps) = Engine.speeds[t.id] ?: (0L to 0L)
             val paused = t.state == TState.PAUSED
-            // History rows carry no bars (INS-URL2SERVER-DESIGN-001):
-            // status, size, date/time, destination, failure reason.
+            // Both thick bars on Active AND History (spec; Stitch history
+            // thin-bar variant rejected — see art/DESIGN.md).
             val history = tab == 1
-            h.dlBar.visibility = if (history) View.GONE else View.VISIBLE
-            h.ulBar.visibility = if (history) View.GONE else View.VISIBLE
-            if (!history) {
-                h.dlBar.set(t.downloaded, t.totalSize, dlBps, paused, "Download")
-                h.ulBar.set(t.uploaded, t.totalSize, ulBps, paused, "Upload")
-            }
+            h.dlBar.set(t.downloaded, t.totalSize, dlBps, paused, "Download", t.state)
+            h.ulBar.set(t.uploaded, t.totalSize, ulBps, paused, "Upload", t.state)
             val server = servers[t.serverId]
             h.dest.visibility = if (history) View.VISIBLE else View.GONE
             h.dest.text = server?.let {
                 "→ ${it.name.ifEmpty { it.host }} · ${it.displayPath()}"
             } ?: "→ ${t.remotePath}"
-            h.date.text = fmtDate(t.startedAt) +
-                if (t.state == TState.QUEUED) " · #${t.queuePos} in queue" else "" 
+            h.date.text = fmtDate(t.startedAt)
             h.statusSlot.removeAllViews()
-            h.statusSlot.addView(statusChip(t.state, t.error))
+            h.statusSlot.addView(statusChip(t.state, t.error, t.queuePos))
             h.errorText.visibility =
                 if (t.error.isNotEmpty() && t.state != TState.RUNNING)
                     View.VISIBLE else View.GONE
-            h.errorText.text = t.error
+            h.errorText.text = if (t.error.startsWith("Error")) t.error
+                else "Error: ${t.error}"
             h.resumeBtn.visibility = if (paused) View.VISIBLE else View.GONE
             h.resumeBtn.setOnClickListener {
                 val store = Store(this@MainActivity)

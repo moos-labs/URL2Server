@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>URL2Server — Send to server</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#0b1421",
+            "on-tertiary-container": "#744d00",
+            "on-error": "#690005",
+            "on-secondary": "#472a00",
+            "primary-container": "#36e2c8",
+            "inverse-on-surface": "#28313f",
+            "surface-container-lowest": "#060e1b",
+            "tertiary-fixed-dim": "#fbbb55",
+            "secondary-fixed-dim": "#ffb95f",
+            "primary-fixed-dim": "#2edec4",
+            "tertiary": "#ffe2bc",
+            "tertiary-container": "#ffbf58",
+            "primary": "#5fffe4",
+            "outline": "#85948f",
+            "secondary-container": "#ee9800",
+            "on-tertiary-fixed-variant": "#614000",
+            "on-secondary-fixed": "#2a1700",
+            "surface-bright": "#313a48",
+            "surface-tint": "#2edec4",
+            "surface": "#0b1421",
+            "inverse-primary": "#006b5d",
+            "surface-container-high": "#222a38",
+            "surface-variant": "#2d3544",
+            "on-background": "#dae3f6",
+            "on-primary-fixed": "#00201b",
+            "primary-fixed": "#59fbe0",
+            "error-container": "#93000a",
+            "surface-container-highest": "#2d3544",
+            "on-secondary-fixed-variant": "#653e00",
+            "secondary": "#ffb95f",
+            "secondary-fixed": "#ffddb8",
+            "on-surface-variant": "#bacac5",
+            "on-primary-container": "#006054",
+            "on-primary": "#003730",
+            "outline-variant": "#3b4a46",
+            "tertiary-fixed": "#ffddb0",
+            "on-secondary-container": "#5b3800",
+            "error": "#ffb4ab",
+            "on-tertiary": "#442c00",
+            "on-error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#005046",
+            "inverse-surface": "#dae3f6",
+            "on-surface": "#dae3f6",
+            "background": "#0b1421",
+            "surface-container": "#17202d",
+            "surface-container-low": "#131c29",
+            "on-tertiary-fixed": "#281800"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "1.25rem",
+            "space-md": "1rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-xl": "1.75rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "title-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen flex flex-col justify-end selection:bg-primary-container selection:text-on-primary-fixed">
+<div aria-hidden="true" class="fixed inset-0 bg-surface-container-lowest/80 backdrop-blur-sm z-10"></div>
+<main class="relative z-20 w-full max-w-md mx-auto">
+<section aria-labelledby="sheet-title" aria-modal="true" class="bg-surface-container border-t border-x border-outline-variant/60 rounded-t-xl px-margin pt-space-sm pb-space-lg shadow-2xl" role="dialog">
+<div aria-hidden="true" class="w-9 h-1 rounded-full bg-outline/40 mx-auto mb-space-md"></div>
+<header class="mb-space-lg">
+<h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight" id="sheet-title">
+          Send to server
+        </h1>
+</header>
+<div class="space-y-space-md">
+<div class="relative rounded-lg bg-surface-container-low border border-outline-variant focus-within:border-primary-container transition-colors px-space-md py-space-sm">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-space-xs" for="file-url-input">
+            File URL
+          </label>
+<div class="flex items-center gap-space-sm">
+<input class="w-full bg-transparent border-0 p-0 font-body-md text-body-md text-on-surface focus:ring-0 focus:outline-none tabular-nums truncate" id="file-url-input" type="url" value="https://releases.ubuntu.com/24.04/ubuntu-24.04-live-server-amd64.iso"/>
+<button aria-label="Copy URL" class="shrink-0 p-space-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-95 transition-all" data-icon="content_copy" id="copy-url-btn" type="button">
+<span class="material-symbols-outlined">content_copy</span>
+</button>
+</div>
+</div>
+<div class="relative">
+<button aria-expanded="false" aria-haspopup="listbox" class="w-full text-left rounded-lg bg-surface-container-low border border-outline-variant hover:border-outline focus:border-primary-container transition-colors px-space-md py-space-sm flex items-center justify-between gap-space-sm" id="server-dropdown-btn" type="button">
+<div class="min-w-0">
+<span class="block font-label-sm text-label-sm text-on-surface-variant mb-space-xs">
+                Destination server
+              </span>
+<span class="block font-body-md text-body-md text-on-surface truncate" id="selected-server-label">
+                Home router — /usb1_1_1/Movies/
+              </span>
+</div>
+<span class="material-symbols-outlined shrink-0 text-on-surface-variant transition-transform duration-150" data-icon="keyboard_arrow_down" id="dropdown-chevron">
+              keyboard_arrow_down
+            </span>
+</button>
+<ul class="hidden absolute left-0 right-0 bottom-full mb-space-xs bg-surface-container-high border border-outline-variant rounded-lg shadow-xl overflow-hidden z-30" id="server-dropdown-menu" role="listbox">
+<li aria-selected="true" class="server-option px-space-md py-space-sm font-body-md text-body-md text-primary bg-surface-variant/60 cursor-pointer hover:bg-surface-variant transition-colors" data-value="Home router — /usb1_1_1/Movies/" role="option">
+              Home router — /usb1_1_1/Movies/
+            </li>
+<li aria-selected="false" class="server-option px-space-md py-space-sm font-body-md text-body-md text-on-surface cursor-pointer hover:bg-surface-variant transition-colors" data-value="NAS Synology — /volume1/Downloads/" role="option">
+              NAS Synology — /volume1/Downloads/
+            </li>
+<li aria-selected="false" class="server-option px-space-md py-space-sm font-body-md text-body-md text-on-surface cursor-pointer hover:bg-surface-variant transition-colors" data-value="Seedbox SFTP — /home/media/incoming/" role="option">
+              Seedbox SFTP — /home/media/incoming/
+            </li>
+</ul>
+</div>
+</div>
+<footer class="mt-space-xl flex items-center justify-end gap-space-sm">
+<button class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high px-space-md py-space-sm rounded-full active:scale-95 transition-all" type="button">
+          Cancel
+        </button>
+<button class="font-label-lg text-label-lg text-on-surface bg-surface-container-high border border-outline-variant hover:bg-surface-variant px-space-md py-space-sm rounded-full active:scale-95 transition-all" type="button">
+          After Active
+        </button>
+<button class="font-label-lg text-label-lg bg-primary-container text-on-primary-fixed hover:bg-primary px-space-lg py-space-sm rounded-full active:scale-95 transition-all" type="button">
+          Start
+        </button>
+</footer>
+</section>
+</main>
+<script>
+    const copyBtn = document.getElementById('copy-url-btn');
+    const urlInput = document.getElementById('file-url-input');
+    const dropdownBtn = document.getElementById('server-dropdown-btn');
+    const dropdownMenu = document.getElementById('server-dropdown-menu');
+    const dropdownChevron = document.getElementById('dropdown-chevron');
+    const selectedLabel = document.getElementById('selected-server-label');
+    const serverOptions = document.querySelectorAll('.server-option');
+
+    copyBtn.addEventListener('click', () => {
+      if (navigator.clipboard && urlInput.value) {
+        navigator.clipboard.writeText(urlInput.value);
+      }
+      const iconSpan = copyBtn.querySelector('.material-symbols-outlined');
+      iconSpan.textContent = 'check';
+      copyBtn.classList.add('text-primary-container');
+      setTimeout(() => {
+        iconSpan.textContent = 'content_copy';
+        copyBtn.classList.remove('text-primary-container');
+      }, 1400);
+    });
+
+    dropdownBtn.addEventListener('click', () => {
+      const isOpen = !dropdownMenu.classList.contains('hidden');
+      dropdownMenu.classList.toggle('hidden', isOpen);
+      dropdownBtn.setAttribute('aria-expanded', String(!isOpen));
+      dropdownChevron.classList.toggle('rotate-180', !isOpen);
+    });
+
+    serverOptions.forEach((option) => {
+      option.addEventListener('click', () => {
+        const val = option.getAttribute('data-value');
+        selectedLabel.textContent = val;
+        serverOptions.forEach((opt) => {
+          opt.setAttribute('aria-selected', 'false');
+          opt.classList.remove('text-primary', 'bg-surface-variant/60');
+          opt.classList.add('text-on-surface');
+        });
+        option.setAttribute('aria-selected', 'true');
+        option.classList.add('text-primary', 'bg-surface-variant/60');
+        option.classList.remove('text-on-surface');
+        dropdownMenu.classList.add('hidden');
+        dropdownBtn.setAttribute('aria-expanded', 'false');
+        dropdownChevron.classList.remove('rotate-180');
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dropdownBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+        dropdownMenu.classList.add('hidden');
+        dropdownBtn.setAttribute('aria-expanded', 'false');
+        dropdownChevron.classList.remove('rotate-180');
+      }
+    });
+  </script>
+</body></html>

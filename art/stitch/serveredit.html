@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>URL2Server - Add / Edit Server</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#dae3f6",
+            "primary": "#5fffe4",
+            "surface-container": "#17202d",
+            "on-secondary-fixed": "#2a1700",
+            "background": "#0b1421",
+            "on-surface-variant": "#bacac5",
+            "secondary": "#ffb95f",
+            "error": "#ffb4ab",
+            "on-primary-fixed": "#00201b",
+            "surface-container-lowest": "#060e1b",
+            "inverse-surface": "#dae3f6",
+            "surface-variant": "#2d3544",
+            "on-tertiary-container": "#744d00",
+            "on-tertiary-fixed": "#281800",
+            "error-container": "#93000a",
+            "surface": "#0b1421",
+            "on-secondary-fixed-variant": "#653e00",
+            "tertiary-container": "#ffbf58",
+            "on-tertiary": "#442c00",
+            "on-surface": "#dae3f6",
+            "primary-fixed": "#59fbe0",
+            "secondary-fixed-dim": "#ffb95f",
+            "inverse-primary": "#006b5d",
+            "primary-fixed-dim": "#2edec4",
+            "surface-bright": "#313a48",
+            "surface-container-low": "#131c29",
+            "surface-container-highest": "#2d3544",
+            "on-error": "#690005",
+            "outline-variant": "#3b4a46",
+            "inverse-on-surface": "#28313f",
+            "on-primary-container": "#006054",
+            "tertiary-fixed-dim": "#fbbb55",
+            "tertiary": "#ffe2bc",
+            "surface-tint": "#2edec4",
+            "secondary-container": "#ee9800",
+            "on-primary-fixed-variant": "#005046",
+            "secondary-fixed": "#ffddb8",
+            "surface-dim": "#0b1421",
+            "primary-container": "#36e2c8",
+            "surface-container-high": "#222a38",
+            "outline": "#85948f",
+            "on-primary": "#003730",
+            "on-error-container": "#ffdad6",
+            "on-secondary": "#472a00",
+            "on-secondary-container": "#5b3800",
+            "tertiary-fixed": "#ffddb0",
+            "on-tertiary-fixed-variant": "#614000"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "space-md": "1rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-lg": "1.25rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-md": ["Inter"],
+            "label-lg": ["Inter"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col items-center antialiased">
+<div class="w-full max-w-md md:max-w-lg min-h-screen flex flex-col bg-background">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md px-margin py-3 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<button aria-label="Back" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">Add / Edit Server</h1>
+</div>
+<div class="w-10 h-10 rounded-xl bg-primary-container/15 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined">dns</span>
+</div>
+</header>
+<!-- Main Form Content -->
+<main class="flex-1 px-margin pt-2 pb-8 flex flex-col justify-between gap-space-lg">
+<form class="flex flex-col gap-space-lg" id="serverForm" onsubmit="event.preventDefault();">
+<!-- Rounded Card Container -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<!-- Protocol Dropdown -->
+<div class="relative">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5 ml-1" for="protocol">Protocol</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-primary pointer-events-none">dns</span>
+<select class="w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-11 pr-10 py-3 font-body-md text-body-md text-on-surface appearance-none transition-colors cursor-pointer" id="protocol" name="protocol">
+<option selected="" value="FTP">FTP</option>
+<option value="SFTP">SFTP</option>
+<option value="SMB">SMB</option>
+<option value="WebDAV">WebDAV</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Name Field -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5 ml-1" for="serverName">Name</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none">label</span>
+<input class="w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-11 pr-4 py-3 font-body-md text-body-md text-on-surface placeholder-outline transition-colors" id="serverName" name="serverName" placeholder="Server name" type="text" value="Home router"/>
+</div>
+</div>
+<!-- Server Host Field -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5 ml-1" for="serverHost">Server host</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none">router</span>
+<input class="w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-11 pr-20 py-3 font-body-md text-body-md text-on-surface placeholder-outline tabular-nums transition-colors" id="serverHost" name="serverHost" placeholder="IP address or hostname" type="text" value="192.168.1.1"/>
+<button class="absolute right-2 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-primary font-label-md text-label-md active:scale-95 transition-all" id="scanBtn" type="button">
+                Scan
+              </button>
+</div>
+</div>
+<!-- Port Field -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5 ml-1" for="serverPort">Port</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none">tag</span>
+<input class="w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-11 pr-4 py-3 font-body-md text-body-md text-on-surface placeholder-outline tabular-nums transition-colors" id="serverPort" name="serverPort" placeholder="21" type="number" value="21"/>
+</div>
+</div>
+<!-- Username Field -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5 ml-1" for="username">Username</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none">person</span>
+<input class="w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-11 pr-4 py-3 font-body-md text-body-md text-on-surface placeholder-outline transition-colors" id="username" name="username" placeholder="Username" type="text"/>
+</div>
+</div>
+<!-- Password Field -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5 ml-1" for="password">Password</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none">lock</span>
+<input class="w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-11 pr-12 py-3 font-body-md text-body-md text-on-surface placeholder-outline transition-colors" id="password" name="password" placeholder="Password" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-2.5 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface active:scale-95 transition-all" id="togglePassword" type="button">
+<span class="material-symbols-outlined text-lg" id="passwordIcon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Path Field -->
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5 ml-1" for="serverPath">Path</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant pointer-events-none">folder</span>
+<input class="w-full bg-surface-container border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-11 pr-24 py-3 font-body-md text-body-md text-on-surface placeholder-outline transition-colors" id="serverPath" name="serverPath" placeholder="/path/to/folder/" type="text" value="/usb1_1_1/Movies/"/>
+<button class="absolute right-2 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-bright text-primary font-label-md text-label-md active:scale-95 transition-all" id="browseBtn" type="button">
+                Browse
+              </button>
+</div>
+</div>
+</div>
+<!-- Bottom Action Row -->
+<div class="flex items-center justify-end gap-space-md pt-2">
+<button class="flex-1 sm:flex-none px-6 py-3 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg active:scale-95 transition-all duration-200" type="button">
+            Cancel
+          </button>
+<button class="flex-1 sm:flex-none px-8 py-3 rounded-full bg-primary-container text-on-primary-fixed hover:bg-primary font-label-lg text-label-lg active:scale-95 transition-all duration-200" type="submit">
+            Save
+          </button>
+</div>
+</form>
+</main>
+</div>
+<script>
+    // Password visibility toggle
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const passwordIcon = document.getElementById('passwordIcon');
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      passwordIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+    });
+
+    // Auto-update default port when protocol changes
+    const protocolSelect = document.getElementById('protocol');
+    const portInput = document.getElementById('serverPort');
+    const defaultPorts = {
+      'FTP': '21',
+      'SFTP': '22',
+      'SMB': '445',
+      'WebDAV': '80'
+    };
+
+    protocolSelect.addEventListener('change', (e) => {
+      const selected = e.target.value;
+      if (defaultPorts[selected]) {
+        portInput.value = defaultPorts[selected];
+      }
+    });
+  </script>
+</body></html>

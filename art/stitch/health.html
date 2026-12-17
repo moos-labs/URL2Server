@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>URL2Server — Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#5fffe4",
+            "tertiary-fixed": "#ffddb0",
+            "tertiary-container": "#ffbf58",
+            "error-container": "#93000a",
+            "error": "#ffb4ab",
+            "on-tertiary": "#442c00",
+            "on-secondary-fixed": "#2a1700",
+            "surface-bright": "#313a48",
+            "on-surface-variant": "#bacac5",
+            "on-tertiary-fixed-variant": "#614000",
+            "outline-variant": "#3b4a46",
+            "on-primary-fixed": "#00201b",
+            "surface-container-low": "#131c29",
+            "surface-variant": "#2d3544",
+            "on-error-container": "#ffdad6",
+            "primary-fixed-dim": "#2edec4",
+            "inverse-primary": "#006b5d",
+            "on-tertiary-fixed": "#281800",
+            "surface": "#0b1421",
+            "surface-container-highest": "#2d3544",
+            "on-secondary": "#472a00",
+            "surface-tint": "#2edec4",
+            "outline": "#85948f",
+            "on-primary-container": "#006054",
+            "on-primary-fixed-variant": "#005046",
+            "background": "#0b1421",
+            "secondary-container": "#ee9800",
+            "inverse-surface": "#dae3f6",
+            "secondary": "#ffb95f",
+            "secondary-fixed-dim": "#ffb95f",
+            "on-background": "#dae3f6",
+            "on-error": "#690005",
+            "surface-container-high": "#222a38",
+            "on-primary": "#003730",
+            "on-secondary-fixed-variant": "#653e00",
+            "on-surface": "#dae3f6",
+            "tertiary-fixed-dim": "#fbbb55",
+            "secondary-fixed": "#ffddb8",
+            "surface-container": "#17202d",
+            "inverse-on-surface": "#28313f",
+            "surface-dim": "#0b1421",
+            "on-secondary-container": "#5b3800",
+            "surface-container-lowest": "#060e1b",
+            "tertiary": "#ffe2bc",
+            "primary-container": "#36e2c8",
+            "on-tertiary-container": "#744d00",
+            "primary-fixed": "#59fbe0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-lg": "1.25rem",
+            "space-xs": "0.25rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-xl": "1.75rem"
+          },
+          "fontFamily": {
+            "title-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md">
+<div class="max-w-2xl mx-auto flex justify-between items-center w-full px-margin py-space-md">
+<div class="flex items-center gap-3">
+<button aria-label="Back" class="p-2 -ml-2 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[24px] leading-none" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">Settings</h1>
+</div>
+<button aria-label="Server status" class="w-10 h-10 rounded-xl bg-primary-container/15 text-primary-container flex items-center justify-center hover:bg-primary-container/25 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px] leading-none" data-icon="dns">dns</span>
+</button>
+</div>
+<!-- Two-Tab Bar -->
+<nav aria-label="Settings sections" class="max-w-2xl mx-auto grid grid-cols-2 px-margin">
+<button class="relative flex items-center justify-center py-3 text-on-surface-variant hover:text-on-surface font-title-sm text-title-sm transition-colors" type="button">
+<span>Servers</span>
+</button>
+<button aria-current="page" class="relative flex items-center justify-center py-3 text-primary-container font-title-sm text-title-sm" type="button">
+<span>Health checks</span>
+<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-[3px] rounded-t-full bg-primary-container"></span>
+</button>
+</nav>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-margin pt-6 pb-8 flex flex-col justify-between">
+<section aria-label="System permission health checks" class="flex flex-col gap-gutter">
+<!-- Card 1: Notifications -->
+<article class="bg-surface-container border border-outline-variant/60 rounded-[20px] p-space-lg flex flex-col gap-2">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-title-md text-title-md text-on-surface">Notifications</h2>
+<span class="material-symbols-outlined text-primary-container text-[24px] leading-none shrink-0" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Required to show live transfer progress and completion alerts.</p>
+</article>
+<!-- Card 2: Battery unrestricted -->
+<article class="bg-surface-container border border-outline-variant/60 rounded-[20px] p-space-lg flex flex-col gap-2" id="battery-card">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-title-md text-title-md text-on-surface">Battery unrestricted</h2>
+<button class="bg-primary-container text-on-primary-fixed font-label-lg text-label-lg px-4 py-1.5 rounded-full hover:bg-primary active:scale-95 transition-all duration-150 shrink-0" id="fix-battery-btn" type="button">
+            Fix
+          </button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Prevents Android from pausing background streams when the screen is off.</p>
+</article>
+<!-- Card 3: Foreground service -->
+<article class="bg-surface-container border border-outline-variant/60 rounded-[20px] p-space-lg flex flex-col gap-2">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-title-md text-title-md text-on-surface">Foreground service</h2>
+<span class="material-symbols-outlined text-primary-container text-[24px] leading-none shrink-0" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Keeps active URL-to-server streams running reliably.</p>
+</article>
+<!-- Card 4: Storage -->
+<article class="bg-surface-container border border-outline-variant/60 rounded-[20px] p-space-lg flex flex-col gap-2">
+<div class="flex items-center justify-between gap-4">
+<h2 class="font-title-md text-title-md text-on-surface">Storage</h2>
+<span class="material-symbols-outlined text-primary-container text-[24px] leading-none shrink-0" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Allows temporary buffering and local file access when needed.</p>
+</article>
+</section>
+<!-- Bottom Footer -->
+<footer class="mt-10 pt-4 flex flex-col items-center justify-center text-center gap-1">
+<p class="font-body-sm text-body-sm text-on-surface-variant/80">Version 2026.12.17</p>
+<a class="font-label-md text-label-md text-primary-container hover:text-primary underline underline-offset-4 decoration-primary-container/40 transition-colors" href="https://github.com/url2server/app" rel="noopener noreferrer" target="_blank">
+        github.com/url2server/app
+      </a>
+</footer>
+</main>
+<script>
+    const fixBtn = document.getElementById('fix-battery-btn');
+    if (fixBtn) {
+      fixBtn.addEventListener('click', () => {
+        const icon = document.createElement('span');
+        icon.className = 'material-symbols-outlined text-primary-container text-[24px] leading-none shrink-0';
+        icon.setAttribute('data-icon', 'check_circle');
+        icon.setAttribute('data-weight', 'fill');
+        icon.style.fontVariationSettings = "'FILL' 1";
+        icon.textContent = 'check_circle';
+        fixBtn.replaceWith(icon);
+      });
+    }
+  </script>
+</body></html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>URL2Server — Add file</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-fixed-dim": "#ffb95f",
+            "surface-container-low": "#131c29",
+            "primary-fixed-dim": "#2edec4",
+            "background": "#0b1421",
+            "surface-variant": "#2d3544",
+            "surface": "#0b1421",
+            "primary": "#5fffe4",
+            "on-secondary-fixed-variant": "#653e00",
+            "primary-fixed": "#59fbe0",
+            "on-secondary-container": "#5b3800",
+            "on-error": "#690005",
+            "tertiary-fixed": "#ffddb0",
+            "on-primary-container": "#006054",
+            "on-tertiary": "#442c00",
+            "on-secondary-fixed": "#2a1700",
+            "inverse-on-surface": "#28313f",
+            "surface-tint": "#2edec4",
+            "on-error-container": "#ffdad6",
+            "surface-container-lowest": "#060e1b",
+            "outline-variant": "#3b4a46",
+            "surface-container-high": "#222a38",
+            "on-primary": "#003730",
+            "outline": "#85948f",
+            "surface-container-highest": "#2d3544",
+            "secondary-container": "#ee9800",
+            "on-tertiary-fixed-variant": "#614000",
+            "error": "#ffb4ab",
+            "on-tertiary-fixed": "#281800",
+            "secondary": "#ffb95f",
+            "tertiary": "#ffe2bc",
+            "tertiary-fixed-dim": "#fbbb55",
+            "on-primary-fixed-variant": "#005046",
+            "error-container": "#93000a",
+            "secondary-fixed": "#ffddb8",
+            "surface-container": "#17202d",
+            "on-background": "#dae3f6",
+            "inverse-primary": "#006b5d",
+            "inverse-surface": "#dae3f6",
+            "surface-bright": "#313a48",
+            "on-primary-fixed": "#00201b",
+            "on-secondary": "#472a00",
+            "on-surface-variant": "#bacac5",
+            "tertiary-container": "#ffbf58",
+            "on-tertiary-container": "#744d00",
+            "on-surface": "#dae3f6",
+            "surface-dim": "#0b1421",
+            "primary-container": "#36e2c8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "1.75rem",
+            "margin": "1.25rem",
+            "space-lg": "1.25rem"
+          },
+          "fontFamily": {
+            "title-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex justify-center items-start overflow-x-hidden antialiased">
+<!-- Mobile Viewport Container -->
+<div class="relative w-full max-w-[412px] min-h-screen bg-surface flex flex-col overflow-hidden shadow-2xl">
+<!-- Background: Active Transfers Screen -->
+<div aria-hidden="true" class="flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface flex justify-between items-center w-full px-margin py-space-md z-10">
+<button class="p-space-xs rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-transform duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary" data-icon="dns">dns</span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface dark:text-on-surface font-bold tracking-tight">URL2Server</h1>
+</div>
+<button class="p-space-xs rounded-full text-primary hover:bg-surface-container transition-transform duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+</header>
+<!-- Material 3 Primary Tabs -->
+<nav class="flex w-full bg-surface-container-low">
+<div class="flex-1 flex flex-col items-center justify-center py-space-sm relative">
+<span class="font-label-lg text-label-lg text-primary">Active</span>
+<div class="absolute bottom-0 w-16 h-[3px] bg-primary-container rounded-t-full"></div>
+</div>
+<div class="flex-1 flex flex-col items-center justify-center py-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface-variant">History</span>
+</div>
+</nav>
+<!-- Main Content: Active Transfer Cards -->
+<main class="flex-1 px-margin py-space-md space-y-gutter pb-24">
+<!-- Transfer Card 1 (Active) -->
+<article class="bg-surface-container-low border border-outline-variant rounded-[20px] p-space-lg space-y-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">ubuntu-24.04.1-live-server-amd64.iso</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs truncate">Home router • /usb1_1_1/ISOs/</p>
+</div>
+<span class="px-space-sm py-space-xs rounded-full bg-primary-container/15 text-primary font-label-sm text-label-sm shrink-0">SFTP</span>
+</div>
+<div class="space-y-space-xs pt-space-xs">
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full w-[68%]"></div>
+</div>
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+<span>1.82 GB / 2.68 GB</span>
+<span class="text-primary">42.6 MB/s • 68%</span>
+</div>
+</div>
+</article>
+<!-- Transfer Card 2 (Paused) -->
+<article class="bg-surface-container-low border border-outline-variant rounded-[20px] p-space-lg space-y-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">Blender_4.2_Demo_Reel_4K.mkv</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs truncate">Home router • /usb1_1_1/Movies/</p>
+</div>
+<span class="px-space-sm py-space-xs rounded-full bg-secondary/15 text-secondary font-label-sm text-label-sm shrink-0">Paused</span>
+</div>
+<div class="space-y-space-xs pt-space-xs">
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full w-[34%]"></div>
+</div>
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+<span>412 MB / 1.21 GB</span>
+<span class="text-secondary">0.0 MB/s • 34%</span>
+</div>
+</div>
+</article>
+<!-- Transfer Card 3 (Queued) -->
+<article class="bg-surface-container-low border border-outline-variant rounded-[20px] p-space-lg space-y-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="min-w-0 flex-1">
+<h2 class="font-title-md text-title-md text-on-surface truncate">archive_backup_2025_q1.tar.gz</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs truncate">NAS_Storage • /volume1/Backups/</p>
+</div>
+<span class="px-space-sm py-space-xs rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shrink-0">SMB</span>
+</div>
+<div class="space-y-space-xs pt-space-xs">
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-outline rounded-full w-[0%]"></div>
+</div>
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+<span>0 B / 4.50 GB</span>
+<span>Queued</span>
+</div>
+</div>
+</article>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[412px] z-10 flex justify-around items-center px-margin py-space-sm bg-surface-container dark:bg-surface-container">
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container rounded-xl px-space-lg py-space-xs active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="download" data-weight="fill" style="font-variation-settings: 'FILL' 1;">download</span>
+<span class="font-label-sm text-label-sm mt-space-xs">Active</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant px-space-lg py-space-xs hover:bg-surface-container-high hover:text-on-surface rounded-xl active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-sm text-label-sm mt-space-xs">History</span>
+</a>
+</nav>
+</div>
+<!-- Scrim / Dimmed Overlay -->
+<div class="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-margin">
+<!-- Foreground: Add file Material 3 Dialog -->
+<div aria-labelledby="dialog-title" aria-modal="true" class="w-full max-w-[360px] bg-surface-container-low border border-outline-variant rounded-[20px] p-space-lg shadow-2xl space-y-space-lg" role="dialog">
+<!-- Dialog Title -->
+<div class="flex items-center justify-between">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="dialog-title">Add file</h2>
+</div>
+<!-- Form Fields -->
+<div class="space-y-space-md">
+<!-- URL Text Field -->
+<div class="space-y-space-xs">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="file-url">File URL</label>
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container border border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container rounded-xl pl-space-md pr-11 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline outline-none transition-colors" id="file-url" placeholder="https://..." type="url"/>
+<button aria-label="Paste URL from clipboard" class="absolute right-2 p-space-xs rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined" data-icon="content_paste">content_paste</span>
+</button>
+</div>
+</div>
+<!-- Destination Server Dropdown -->
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<label class="block font-label-md text-label-md text-on-surface-variant" for="destination-server">Destination server</label>
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:text-primary-fixed transition-colors" type="button">
+<span>+ Add server</span>
+</button>
+</div>
+<div class="relative flex items-center">
+<select class="w-full appearance-none bg-surface-container border border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container rounded-xl pl-space-md pr-10 py-3 font-body-md text-body-md text-on-surface outline-none transition-colors truncate" id="destination-server">
+<option selected="" value="home-router">Home router — /usb1_1_1/Movies/</option>
+<option value="nas-storage">NAS_Storage — /volume1/Backups/</option>
+<option value="add-server">+ Add server...</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 text-on-surface-variant" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+</div>
+<!-- Buttons Row -->
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2.5 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors active:scale-95" type="button">
+            Cancel
+          </button>
+<button class="px-space-md py-2.5 rounded-full bg-surface-container-high text-on-surface font-label-lg text-label-lg hover:bg-surface-variant transition-colors active:scale-95" type="button">
+            After Active
+          </button>
+<button class="px-space-lg py-2.5 rounded-full bg-primary-container text-on-primary-fixed font-label-lg text-label-lg hover:bg-primary transition-colors active:scale-95" type="button">
+            Start
+          </button>
+</div>
+</div>
+</div>
+</div>
+</body></html>

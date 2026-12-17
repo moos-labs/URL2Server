@@ -237,7 +237,7 @@ object Engine {
                 lastTime = now; lastBytes = done
                 if (both) { t.downloaded = done; t.uploaded = done }
                 else if (uploadPhase) t.uploaded = done else t.downloaded = done
-                if (now - lastSave >= 2000) { store.saveTransfer(t); lastSave = now }
+                if (now - lastSave >= 2000) { store.saveTransfer(t); lastSave = now; anyPrioritized = store.transfers().any { it.prioritized && it.state == TState.RUNNING } }
                 Notifier.progress(ctx, t)
                 notifyChanged()
             }

@@ -89,7 +89,7 @@ class MainActivity : Activity() {
             override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder,
                                 target: RecyclerView.ViewHolder) = false
             override fun onSwiped(vh: RecyclerView.ViewHolder, dir: Int) {
-                val t = adapter.items[vh.bindingAdapterPosition]
+                val pos = vh.bindingAdapterPosition; if (pos == RecyclerView.NO_POSITION) return; val t = adapter.items[pos]
                 if (tab == 0) activeSwipe(t, dir) else historySwipe(t, dir)
                 refresh()
             }
@@ -168,7 +168,7 @@ class MainActivity : Activity() {
             val server = store.server(t.serverId)
             val result = runCatching {
                 if (server == null) throw Exception("Server no longer exists")
-                val c = clientFor(server); c.delete(t.remotePath); c.close()
+                if (t.remotePath.isEmpty()) throw Exception("No remote path recorded"); val c = clientFor(server); c.delete(t.remotePath); c.close()
             }
             runOnUiThread {
                 spinner.dismiss()

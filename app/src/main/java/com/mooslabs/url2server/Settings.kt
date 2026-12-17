@@ -61,7 +61,7 @@ class SettingsActivity : Activity() {
             override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder,
                                 t: RecyclerView.ViewHolder) = false
             override fun onSwiped(vh: RecyclerView.ViewHolder, dir: Int) {
-                val s = adapter.items[vh.bindingAdapterPosition]
+                val pos = vh.bindingAdapterPosition; if (pos == RecyclerView.NO_POSITION) return; val s = adapter.items[pos]
                 if (dir == ItemTouchHelper.RIGHT) {
                     startActivity(Intent(this@SettingsActivity, ServerEditActivity::class.java)
                         .putExtra("id", s.id))

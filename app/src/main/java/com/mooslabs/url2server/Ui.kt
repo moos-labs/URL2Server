@@ -110,8 +110,8 @@ fun View.weight(w: Float = 1f): LinearLayout.LayoutParams =
     LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, w)
 fun View.matchWrap(): LinearLayout.LayoutParams = LinearLayout.LayoutParams(
     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-fun View.spacer(h: Int): View = View(context).apply {
-    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(h))
+fun Context.spacer(h: Int): View = View(this).apply {
+    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(h))
 }
 
 // ---------------------------------------------------------------- buttons
@@ -141,7 +141,8 @@ fun Context.btn(text: String, iconRes: Int? = null, onClick: () -> Unit): Materi
 /** Filled-tonal secondary button (primaryContainer). */
 fun Context.tonalBtn(text: String, iconRes: Int? = null, onClick: () -> Unit): MaterialButton =
     MaterialButton(this, null,
-        com.google.android.material.R.attr.materialButtonTonalStyle).apply {
+        com.google.android.material.R.attr.materialButtonStyle,
+        com.google.android.material.R.style.Widget_Material3_Button_TonalButton).apply {
         this.text = text
         stylePill(iconRes, role(com.google.android.material.R.attr.colorOnPrimaryContainer))
         setOnClickListener { onClick() }
@@ -318,7 +319,7 @@ fun Context.card(): MaterialCardView = MaterialCardView(this).apply {
     strokeColor = role(com.google.android.material.R.attr.colorOutlineVariant)
     setCardBackgroundColor(role(
         com.google.android.material.R.attr.colorSurfaceContainerLow))
-    layoutParams = RecyclerParams.card(this)
+    layoutParams = RecyclerParams.card(context)
 }
 
 object RecyclerParams {

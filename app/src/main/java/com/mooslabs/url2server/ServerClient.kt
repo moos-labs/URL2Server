@@ -8,7 +8,9 @@ import jcifs.smb.SmbFile
 import jcifs.smb.SmbFileOutputStream
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.sftp.OpenMode
-import net.schmizz.sshj.transport.verification.PromiscuousVerifier
+import net.schmizz.sshj.transport.verification.HostKeyVerifier
+import java.security.MessageDigest
+import java.security.PublicKey
 import org.apache.commons.net.ftp.FTP
 import org.apache.commons.net.ftp.FTPClient
 import java.io.ByteArrayInputStream
@@ -32,25 +34,21 @@ interface ServerClient {
     fun close()
 }
 
-fun clientFor(s: Server): ServerClient = when (s.protocol) {
+fun clientFor(s: Server, ctx: android.content.Context? = null): ServerClient = when (s.protocol) {
     Protocol.FTP -> FtpClient(s)
     Protocol.SMB -> SmbClient(s)
-    Protocol.SFTP -> SftpClient(s)
+    Protocol.SFTP -> SftpClient(s, ctx)
     Protocol.WEBDAV -> WebDavClient(s)
 }
 
-fun joinPath(base: String, name: String): String =
-    (if (base.endsWith("/")) base else "$base/") + name
+fun joinPath(base: String, name: String): String = Paths.joinFile(base, name)
 
 fun autoRename(client: ServerClient, dir: String, filename: String): String {
     var candidate = joinPath(dir, filename)
     if (!client.exists(candidate)) return candidate
-    val dot = filename.lastIndexOf('.')
-    val stem = if (dot > 0) filename.substring(0, dot) else filename
-    val ext = if (dot > 0) filename.substring(dot) else ""
     var i = 1
     while (true) {
-        candidate = joinPath(dir, "$stem ($i)$ext")
+        candidate = joinPath(dir, Paths.renamed(filename, i))
         if (!client.exists(candidate)) return candidate
         i++
     }
@@ -76,7 +74,7 @@ class FtpClient(private val s: Server) : ServerClient {
     private fun connect(): FTPClient {
         ftp?.let { if (it.isConnected) return it }
         val c = FTPClient()
-        c.connectTimeout = 15000; c.defaultTimeout = 30000
+        c.connectTimeout = 15000; c.defaultTimeout = 30000; c.dataTimeout = java.time.Duration.ofSeconds(60); c.controlKeepAliveTimeout = java.time.Duration.ofSeconds(30)
         try {
             c.connect(s.host, s.port)
             if (!c.login(s.username.ifEmpty { "anonymous" }, s.password))
@@ -135,54 +133,85 @@ class FtpClient(private val s: Server) : ServerClient {
 }
 
 class SmbClient(private val s: Server) : ServerClient {
-    private val ctx: CIFSContext by lazy {
+    // Router Samba 3.0 is SMB1-only: SMB2 negotiation fails with
+    // "Failed to connect: 0.0.0.0<00>/host". Try modern first, then
+    // SMB1-only context. resolveOrder=DNS stops NetBIOS name lookups
+    // for IP hosts; DFS/signing off for old Samba.
+    private fun makeCtx(maxVersion: String): CIFSContext {
         val props = Properties().apply {
             setProperty("jcifs.smb.client.minVersion", "SMB1")
-            setProperty("jcifs.smb.client.maxVersion", "SMB311")
+            setProperty("jcifs.smb.client.maxVersion", maxVersion)
+            setProperty("jcifs.resolveOrder", "DNS")
+            setProperty("jcifs.smb.client.dfs.disabled", "true")
+            setProperty("jcifs.smb.client.signingPreferred", "false")
+            setProperty("jcifs.smb.client.ipcSigningEnforced", "false")
+            setProperty("jcifs.smb.client.disablePlainTextPasswords", "false")
             setProperty("jcifs.smb.client.responseTimeout", "30000")
             setProperty("jcifs.smb.client.soTimeout", "60000")
+            setProperty("jcifs.smb.client.connTimeout", "15000")
         }
         val base = BaseContext(PropertyConfiguration(props))
-        if (s.username.isEmpty()) base.withAnonymousCredentials()
+        return if (s.username.isEmpty()) base.withGuestCredentials()
         else base.withCredentials(NtlmPasswordAuthenticator(null, s.username, s.password))
     }
-    private fun file(path: String): SmbFile {
-        // path for SMB is /share/dir/file
-        val p = if (path.startsWith("/")) path else "/$path"
-        return SmbFile("smb://${s.host}:${s.port}$p", ctx)
+    private var ctx: CIFSContext? = null
+    private fun contexts(): List<CIFSContext> =
+        ctx?.let { listOf(it) } ?: listOf(makeCtx("SMB311"), makeCtx("SMB1"))
+
+    private fun file(c: CIFSContext, path: String, isDir: Boolean): SmbFile =
+        SmbFile(Paths.smbUrl(s.host, s.port, path, isDir), c)
+
+    /** Run [op], falling back to SMB1-only context on negotiation failure. */
+    private fun <T> withCtx(op: (CIFSContext) -> T): T {
+        var last: Exception? = null
+        for (c in contexts()) {
+            try { val r = op(c); ctx = c; return r }
+            catch (e: Exception) {
+                last = e
+                val m = e.message ?: ""
+                val negotiable = m.contains("not compatible", true) ||
+                    m.contains("Failed to connect", true) ||
+                    m.contains("negotiat", true)
+                if (!negotiable || ctx != null) throw friendly(e)
+            }
+        }
+        throw friendly(last ?: IOException("SMB connect failed"))
     }
+
     override fun probe(): Boolean {
         val test = joinPath(s.path, ".url2server-probe")
-        try {
-            SmbFileOutputStream(file(test)).use { it.write("probe".toByteArray()) }
+        return withCtx { c ->
+            SmbFileOutputStream(file(c, test, false)).use { it.write("probe".toByteArray()) }
             val ok = try {
-                SmbFileOutputStream(file(test), true).use { it.write("x".toByteArray()) }
-                size(test) == 6L
+                SmbFileOutputStream(file(c, test, false), true).use { it.write("x".toByteArray()) }
+                file(c, test, false).length() == 6L
             } catch (e: Exception) { false }
-            runCatching { file(test).delete() }
-            return ok
-        } catch (e: Exception) { throw friendly(e) }
+            runCatching { file(c, test, false).delete() }
+            ok
+        }
     }
-    override fun exists(path: String): Boolean = runCatching { file(path).exists() }.getOrDefault(false)
+    override fun exists(path: String): Boolean =
+        runCatching { withCtx { file(it, path, false).exists() } }.getOrDefault(false)
     override fun size(path: String): Long = runCatching {
-        val f = file(path); if (f.exists() && !f.isDirectory) f.length() else -1
+        withCtx { c -> val f = file(c, path, false)
+            if (f.exists() && !f.isDirectory) f.length() else -1 }
     }.getOrDefault(-1)
-    override fun openWrite(path: String, offset: Long): OutputStream = try {
-        SmbFileOutputStream(file(path), offset > 0)
-    } catch (e: Exception) { throw friendly(e) }
-    override fun delete(path: String) { try { file(path).delete() } catch (e: Exception) { throw friendly(e) } }
-    override fun listDirs(path: String): List<String> = try {
-        file(path).listFiles().filter { it.isDirectory }.map { it.name.trimEnd('/') }.sorted()
-    } catch (e: Exception) { throw friendly(e) }
-    override fun close() {}
+    override fun openWrite(path: String, offset: Long): OutputStream =
+        withCtx { SmbFileOutputStream(file(it, path, false), offset > 0) }
+    override fun delete(path: String) { withCtx { file(it, path, false).delete() } }
+    override fun listDirs(path: String): List<String> = withCtx { c ->
+        file(c, path, true).listFiles().filter { it.isDirectory }
+            .map { it.name.trimEnd('/') }.sorted()
+    }
+    override fun close() { runCatching { ctx?.close() }; ctx = null }
 }
 
-class SftpClient(private val s: Server) : ServerClient {
+class SftpClient(private val s: Server, private val appCtx: android.content.Context? = null) : ServerClient {
     private var ssh: SSHClient? = null
     private fun connect(): SSHClient {
         ssh?.let { if (it.isConnected) return it }
         val c = SSHClient()
-        c.addHostKeyVerifier(PromiscuousVerifier())
+        c.addHostKeyVerifier(TofuVerifier(appCtx, s.host, s.port))
         c.connectTimeout = 15000; c.timeout = 60000
         try {
             c.connect(s.host, s.port)
@@ -234,7 +263,7 @@ class SftpClient(private val s: Server) : ServerClient {
 
 class WebDavClient(private val s: Server) : ServerClient {
     private fun url(path: String): URL {
-        val p = path.split("/").joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+        val p = (if (path.startsWith("/")) path else "/$path").split("/").joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
         val scheme = if (s.port == 443) "https" else "http"
         return URL("$scheme://${s.host}:${s.port}$p")
     }
@@ -303,3 +332,20 @@ class WebDavClient(private val s: Server) : ServerClient {
 }
 
 fun localFreeBytes(dir: File): Long = dir.usableSpace
+
+/** Trust-on-first-use host key pinning (issue #8). First key seen for
+ *  host:port is stored; a changed key is rejected. */
+class TofuVerifier(private val ctx: android.content.Context?,
+                   private val host: String, private val port: Int) : HostKeyVerifier {
+    override fun verify(hostname: String?, port: Int, key: PublicKey): Boolean {
+        val fp = MessageDigest.getInstance("SHA-256").digest(key.encoded)
+            .joinToString(":") { "%02x".format(it) }
+        val prefs = ctx?.getSharedPreferences("sftp_hostkeys", android.content.Context.MODE_PRIVATE)
+            ?: return true
+        val id = "$host:$port"
+        val stored = prefs.getString(id, null)
+        return if (stored == null) { prefs.edit().putString(id, fp).apply(); true }
+               else stored == fp
+    }
+    override fun findExistingAlgorithms(hostname: String?, port: Int): List<String> = emptyList()
+}

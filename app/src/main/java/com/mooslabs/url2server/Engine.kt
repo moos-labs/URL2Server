@@ -33,13 +33,14 @@ object Engine {
     fun notifyChanged() { listener?.invoke() }
 
     fun start(ctx: Context, t: Transfer) {
-        if (running.containsKey(t.id)) return
+        synchronized(running) { if (running.containsKey(t.id)) return
+            running[t.id] = Thread.currentThread() }
         flags.remove(t.id)
         val th = thread(name = "transfer-${t.id}", priority = if (t.prioritized) Thread.MAX_PRIORITY else Thread.NORM_PRIORITY) {
             try { run(ctx.applicationContext, t.id) }
             finally { running.remove(t.id); speeds.remove(t.id); notifyChanged(); maybeStartQueued(ctx) }
         }
-        running[t.id] = th
+        synchronized(running) { running[t.id] = th }
     }
     fun pause(id: Long) { flags[id] = "pause" }
     fun cancel(id: Long) { flags[id] = "cancel" }
@@ -57,7 +58,15 @@ object Engine {
 
     fun startService(ctx: Context) {
         val i = Intent(ctx, TransferService::class.java)
-        if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+        try {
+            if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+        } catch (e: Exception) {
+            // Android 15+: dataSync FGS blocked from boot/background or 6h
+            // ceiling exhausted. Fall back to expedited WorkManager, which
+            // restarts transfers when allowed; state is persisted, resume
+            // continues from server offset.
+            ResumeWorker.enqueue(ctx)
+        }
     }
 
     private class Paused : Exception()
@@ -67,15 +76,10 @@ object Engine {
         when (flags[id]) { "pause" -> throw Paused(); "cancel" -> throw Cancelled() }
     }
 
-    private fun filenameFrom(url: String, conn: HttpURLConnection): String {
-        conn.getHeaderField("Content-Disposition")?.let { cd ->
-            Regex("filename\\*?=(?:UTF-8'')?\"?([^\";]+)\"?", RegexOption.IGNORE_CASE)
-                .find(cd)?.let { return URLDecoder.decode(it.groupValues[1].trim(), "UTF-8") }
+    private fun filenameFrom(conn: HttpURLConnection): String =
+        Paths.deriveFilename(conn.getHeaderField("Content-Disposition"), conn.url.path) {
+            "download-${System.currentTimeMillis()}"
         }
-        val path = conn.url.path.substringAfterLast('/')
-        if (path.isNotBlank()) return URLDecoder.decode(path, "UTF-8")
-        return "download-${System.currentTimeMillis()}"
-    }
 
     private fun openHttp(url: String, offset: Long): HttpURLConnection {
         var u = URL(url); var redirects = 0
@@ -92,6 +96,7 @@ object Engine {
                 if (++redirects > 10) throw IOException("Too many redirects")
                 continue
             }
+            if (code == 416 && offset > 0) return c // range beyond EOF: already complete
             if (code !in 200..299) { c.disconnect(); throw IOException("HTTP $code from source") }
             return c
         }
@@ -141,12 +146,12 @@ object Engine {
     private fun cleanup(ctx: Context, t: Transfer, server: Server) {
         runCatching { File(ctx.filesDir, "dl-${t.id}.part").delete() }
         if (t.remotePath.isNotEmpty()) runCatching {
-            val c = clientFor(server); c.delete(t.remotePath); c.close()
+            val c = clientFor(server, ctx); c.delete(t.remotePath); c.close()
         }
     }
 
     private fun transferOnce(ctx: Context, store: Store, t: Transfer, server: Server) {
-        val client = clientFor(server)
+        val client = clientFor(server, ctx)
         try {
             // Per-operation resume detection.
             var resume = server.supportsResume
@@ -156,7 +161,7 @@ object Engine {
             }
             if (t.filename.isEmpty()) {
                 val head = openHttp(t.url, 0)
-                t.filename = filenameFrom(t.url, head)
+                t.filename = filenameFrom(head)
                 if (head.contentLengthLong > 0) t.totalSize = head.contentLengthLong
                 head.disconnect()
                 store.saveTransfer(t)
@@ -176,6 +181,8 @@ object Engine {
             t.downloaded = t.totalSize; t.uploaded = t.totalSize; store.saveTransfer(t); return
         }
         val conn = openHttp(t.url, offset)
+        if (conn.responseCode == 416) { conn.disconnect()
+            t.downloaded = offset; t.uploaded = offset; store.saveTransfer(t); return }
         if (offset > 0 && conn.responseCode == 200) offset = 0 // Range ignored: restart
         if (t.totalSize <= 0) {
             val len = conn.contentLengthLong
@@ -324,6 +331,13 @@ class TransferService : Service() {
         }
         return START_STICKY
     }
+    // Android 15 dataSync 6h/24h ceiling: system calls this; stop within
+    // seconds or crash. Transfers persist + resume from server offset;
+    // expedited work restarts them when the budget resets / app foregrounded.
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        ResumeWorker.enqueue(this)
+        stopForeground(STOP_FOREGROUND_REMOVE); stopSelf()
+    }
     override fun onDestroy() { runCatching { wake?.release() }; super.onDestroy() }
 }
 
@@ -331,6 +345,35 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val all = Store(ctx).transfers()
         if (all.any { it.state == TState.RUNNING || it.state == TState.QUEUED })
-            Engine.startService(ctx)
+            ResumeWorker.enqueue(ctx)
+    }
+}
+
+/** Expedited work that (re)starts transfers. Legal from boot/background
+ *  where a dataSync foreground service is not (Android 15+). */
+class ResumeWorker(ctx: Context, params: androidx.work.WorkerParameters) :
+    androidx.work.Worker(ctx, params) {
+    override fun doWork(): Result {
+        val store = Store(applicationContext)
+        val all = store.transfers()
+        val pending = all.filter { it.state == TState.RUNNING || it.state == TState.QUEUED }
+        if (pending.isEmpty()) return Result.success()
+        Engine.startService(applicationContext)
+        pending.filter { it.state == TState.RUNNING }
+            .forEach { Engine.start(applicationContext, it) }
+        if (pending.none { it.state == TState.RUNNING })
+            Engine.maybeStartQueued(applicationContext)
+        return Result.success()
+    }
+    companion object {
+        fun enqueue(ctx: Context) {
+            val req = androidx.work.OneTimeWorkRequestBuilder<ResumeWorker>()
+                .setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setConstraints(androidx.work.Constraints.Builder()
+                    .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
+                .build()
+            androidx.work.WorkManager.getInstance(ctx).enqueueUniqueWork(
+                "url2server-resume", androidx.work.ExistingWorkPolicy.KEEP, req)
+        }
     }
 }

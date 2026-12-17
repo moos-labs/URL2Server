@@ -1,0 +1,57 @@
+package com.mooslabs.url2server
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class PathsTest {
+    @Test fun normalizeDirAlwaysTrailingSlash() {
+        assertEquals("/", Paths.normalizeDir(""))
+        assertEquals("/", Paths.normalizeDir("/"))
+        assertEquals("/samba/", Paths.normalizeDir("/samba"))
+        assertEquals("/samba/", Paths.normalizeDir("samba"))
+        assertEquals("/a/b/", Paths.normalizeDir("//a//b"))
+        assertEquals("/a/b/", Paths.normalizeDir("/a/b/"))
+    }
+
+    @Test fun joinAndParent() {
+        assertEquals("/samba/Movies/", Paths.joinDir("/samba", "Movies"))
+        assertEquals("/samba/Movies/", Paths.joinDir("/samba/", "/Movies/"))
+        assertEquals("/samba/movie.mkv", Paths.joinFile("/samba", "movie.mkv"))
+        assertEquals("/samba/", Paths.parentDir("/samba/Movies"))
+        assertEquals("/", Paths.parentDir("/samba/"))
+        assertEquals("/", Paths.parentDir("/"))
+    }
+
+    @Test fun smbUrlBuilding() {
+        // Regression: directory without trailing slash broke jcifs.
+        assertEquals("smb://192.168.1.1/samba/",
+            Paths.smbUrl("192.168.1.1", 445, "/samba", isDir = true))
+        assertEquals("smb://192.168.1.1/samba/",
+            Paths.smbUrl("192.168.1.1", 445, "samba", isDir = true))
+        assertEquals("smb://192.168.1.1:1445/samba/file.mkv",
+            Paths.smbUrl("192.168.1.1", 1445, "/samba/file.mkv", isDir = false))
+        assertEquals("smb://192.168.1.1/",
+            Paths.smbUrl("192.168.1.1", 445, "", isDir = true))
+    }
+
+    @Test fun filenameDerivation() {
+        assertEquals("movie.mkv",
+            Paths.filenameFromContentDisposition("attachment; filename=\"movie.mkv\""))
+        assertEquals("my movie.mkv",
+            Paths.filenameFromContentDisposition("attachment; filename*=UTF-8''my%20movie.mkv"))
+        assertEquals("file.zip", Paths.filenameFromUrlPath("/dl/file.zip"))
+        assertEquals("a b.zip", Paths.filenameFromUrlPath("/dl/a%20b.zip"))
+        assertNull(Paths.filenameFromUrlPath("/dl/"))
+        assertEquals("fallback",
+            Paths.deriveFilename(null, "/", { "fallback" }))
+        assertEquals("cd.mkv",
+            Paths.deriveFilename("attachment; filename=cd.mkv", "/x/other.mkv", { "fb" }))
+    }
+
+    @Test fun autoRename() {
+        assertEquals("movie.mkv", Paths.renamed("movie.mkv", 0))
+        assertEquals("movie (1).mkv", Paths.renamed("movie.mkv", 1))
+        assertEquals("archive (2)", Paths.renamed("archive", 2))
+    }
+}

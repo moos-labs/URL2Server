@@ -28,6 +28,8 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/keystore.p12"
+      - name: Unit tests
+        run: gradle testReleaseUnitTest --stacktrace
       - name: Build release APK
         env:
           VERSION_NAME: ${{ steps.ver.outputs.version }}

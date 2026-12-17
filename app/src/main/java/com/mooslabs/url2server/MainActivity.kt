@@ -1,7 +1,6 @@
 package com.mooslabs.url2server
 
-import android.app.Activity
-import android.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -20,12 +19,19 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.concurrent.thread
 
-class MainActivity : Activity() {
+class MainActivity : androidx.appcompat.app.AppCompatActivity() {
     private var tab = 0 // 0 Active, 1 History
     private lateinit var list: RecyclerView
     private lateinit var adapter: TransferAdapter
-    private lateinit var tabActive: Button
-    private lateinit var tabHistory: Button
+    private lateinit var tabs: com.google.android.material.tabs.TabLayout
+    private var pendingUrl: String = ""
+    private val addServerLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val newId = r.data?.getLongExtra("serverId", 0) ?: 0
+        showAddDialog(prefillUrl = pendingUrl, preselectServerId = newId,
+            onAddServer = { url -> pendingUrl = url
+                addServerLauncher.launch(Intent(this, ServerEditActivity::class.java)) })
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,15 +41,25 @@ class MainActivity : Activity() {
             android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
 
-        val settingsBtn = btn("⚙") { startActivity(Intent(this, SettingsActivity::class.java)) }
-        val addBtn = btn("+") { showAddDialog() }
+        val settingsBtn = outlinedBtn("⚙ Settings") {
+            startActivity(Intent(this, SettingsActivity::class.java)) }
+        val addBtn = btn("+ Add") {
+            showAddDialog(onAddServer = { url -> pendingUrl = url
+                addServerLauncher.launch(Intent(this, ServerEditActivity::class.java)) }) }
         val title = textView("URL2Server", 20f, bold = true).apply { gravity = Gravity.CENTER }
         val top = hbox(settingsBtn, title.apply { layoutParams = weight() }, addBtn)
 
-        tabActive = btn("Active") { tab = 0; refresh() }
-        tabHistory = btn("History") { tab = 1; refresh() }
-        val tabs = hbox(tabActive.apply { layoutParams = weight() },
-            tabHistory.apply { layoutParams = weight() })
+        tabs = com.google.android.material.tabs.TabLayout(this).apply {
+            addTab(newTab().setText("Active"))
+            addTab(newTab().setText("History"))
+            addOnTabSelectedListener(object :
+                com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(t: com.google.android.material.tabs.TabLayout.Tab) {
+                    tab = t.position; refresh() }
+                override fun onTabUnselected(t: com.google.android.material.tabs.TabLayout.Tab) {}
+                override fun onTabReselected(t: com.google.android.material.tabs.TabLayout.Tab) {}
+            })
+        }
 
         list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@MainActivity) }
         adapter = TransferAdapter()
@@ -77,11 +93,7 @@ class MainActivity : Activity() {
             .sortedByDescending { it.startedAt }
     }
 
-    private fun refresh() {
-        tabActive.setBackgroundColor(if (tab == 0) Color.parseColor("#BBDEFB") else Color.TRANSPARENT)
-        tabHistory.setBackgroundColor(if (tab == 1) Color.parseColor("#BBDEFB") else Color.TRANSPARENT)
-        adapter.submit(items())
-    }
+    private fun refresh() { adapter.submit(items()) }
 
     private fun attachSwipe() {
         val helper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
@@ -121,7 +133,7 @@ class MainActivity : Activity() {
                     thread {
                         runCatching { java.io.File(filesDir, "dl-${cur.id}.part").delete() }
                         if (server != null && cur.remotePath.isNotEmpty()) runCatching {
-                            val c = clientFor(server); c.delete(cur.remotePath); c.close()
+                            val c = clientFor(server, applicationContext); c.delete(cur.remotePath); c.close()
                         }
                         cur.state = TState.CANCELLED; store.saveTransfer(cur)
                         runOnUiThread { refresh() }
@@ -140,7 +152,7 @@ class MainActivity : Activity() {
         if (dir == ItemTouchHelper.RIGHT) {
             val server = Store(this).server(t.serverId)
             val path = server?.let { "${it.displayPath().trimEnd('/')}/${t.filename}" } ?: t.remotePath
-            AlertDialog.Builder(this).setTitle(t.filename).setMessage(path)
+            MaterialAlertDialogBuilder(this).setTitle(t.filename).setMessage(path)
                 .setPositiveButton("Copy path") { _, _ ->
                     getSystemService(ClipboardManager::class.java)
                         .setPrimaryClip(ClipData.newPlainText("path", path))
@@ -149,8 +161,8 @@ class MainActivity : Activity() {
                 .setNeutralButton("Open file") { _, _ -> openFile(t) }
                 .setNegativeButton("Close", null).show()
         } else {
-            val check = CheckBox(this).apply { text = "Delete file from server too." }
-            AlertDialog.Builder(this).setTitle("Are you sure?").setView(check)
+            val check = com.google.android.material.checkbox.MaterialCheckBox(this).apply { text = "Delete file from server too." }
+            MaterialAlertDialogBuilder(this).setTitle("Are you sure?").setView(check)
                 .setPositiveButton("Yes") { _, _ ->
                     if (check.isChecked) deleteFromServer(t)
                     else { Store(this).deleteTransfer(t.id); refresh() }
@@ -160,7 +172,7 @@ class MainActivity : Activity() {
     }
 
     private fun deleteFromServer(t: Transfer) {
-        val spinner = AlertDialog.Builder(this).setTitle("Deleting…")
+        val spinner = MaterialAlertDialogBuilder(this).setTitle("Deleting…")
             .setView(ProgressBar(this)).setCancelable(false).create()
         spinner.show()
         thread {
@@ -168,7 +180,7 @@ class MainActivity : Activity() {
             val server = store.server(t.serverId)
             val result = runCatching {
                 if (server == null) throw Exception("Server no longer exists")
-                if (t.remotePath.isEmpty()) throw Exception("No remote path recorded"); val c = clientFor(server); c.delete(t.remotePath); c.close()
+                if (t.remotePath.isEmpty()) throw Exception("No remote path recorded"); val c = clientFor(server, applicationContext); c.delete(t.remotePath); c.close()
             }
             runOnUiThread {
                 spinner.dismiss()
@@ -176,7 +188,7 @@ class MainActivity : Activity() {
                     store.deleteTransfer(t.id); refresh()
                     info("Deleted!", "")
                 } else {
-                    AlertDialog.Builder(this).setTitle("Deleting from server failed!")
+                    MaterialAlertDialogBuilder(this).setTitle("Deleting from server failed!")
                         .setMessage("Error: ${result.exceptionOrNull()?.message}")
                         .setPositiveButton("Retry") { _, _ -> deleteFromServer(t) }
                         .setNegativeButton("Delete history only") { _, _ ->
@@ -207,7 +219,7 @@ class MainActivity : Activity() {
     inner class TransferAdapter : RecyclerView.Adapter<TransferAdapter.Holder>() {
         var items: List<Transfer> = emptyList()
         fun submit(newItems: List<Transfer>) { items = newItems; notifyDataSetChanged() }
-        inner class Holder(val root: LinearLayout) : RecyclerView.ViewHolder(root) {
+        inner class Holder(val root: com.google.android.material.card.MaterialCardView) : RecyclerView.ViewHolder(root) {
             val name = textView("", 15f, bold = true).apply {
                 maxLines = 1; ellipsize = TextUtils.TruncateAt.MIDDLE
             }
@@ -218,19 +230,22 @@ class MainActivity : Activity() {
             val status = textView("", 13f, bold = true)
             val resumeBtn = btn("Resume") {}
             init {
-                root.orientation = LinearLayout.VERTICAL
-                root.setPadding(dp(10), dp(8), dp(10), dp(8))
-                root.setBackgroundColor(Color.WHITE)
-                root.addView(hbox(name.apply { layoutParams = weight() }, size))
-                root.addView(dlBar); root.addView(ulBar)
-                root.addView(hbox(date.apply { layoutParams = weight() }, status, resumeBtn))
+                val col = LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                }
+                col.addView(hbox(name.apply { layoutParams = weight() }, size))
+                col.addView(dlBar); col.addView(ulBar)
+                col.addView(hbox(date.apply { layoutParams = weight() }, status, resumeBtn))
+                root.addView(col)
+                root.radius = dp(12).toFloat(); root.cardElevation = dp(2).toFloat()
                 root.layoutParams = RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    .apply { bottomMargin = dp(6) }
+                    .apply { bottomMargin = dp(8); leftMargin = dp(4); rightMargin = dp(4) }
             }
         }
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            Holder(LinearLayout(this@MainActivity))
+            Holder(com.google.android.material.card.MaterialCardView(this@MainActivity))
         override fun getItemCount() = items.size
         override fun onBindViewHolder(h: Holder, pos: Int) {
             val t = items[pos]

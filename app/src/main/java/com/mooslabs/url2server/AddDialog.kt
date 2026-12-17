@@ -1,53 +1,90 @@
 package com.mooslabs.url2server
 
-import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
+import android.text.InputType
 import android.widget.ArrayAdapter
-import android.widget.Spinner
+import android.widget.AutoCompleteTextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputLayout
 
-/** Add-file dialog. [allowAddServer]=false when invoked from share sheet. */
-fun Activity.showAddDialog(prefillUrl: String = "", allowAddServer: Boolean = true,
-                           onDone: (() -> Unit)? = null) {
-    val store = Store(this)
-    val servers = store.servers()
-    val urlField = editText("URL").apply { setText(prefillUrl) }
+/**
+ * Add-file dialog (Material 3). [allowAddServer]=false from share sheet.
+ * [onAddServer] opens the add-server screen; caller reopens this dialog
+ * with the new server preselected when it returns.
+ */
+fun AppCompatActivity.showAddDialog(
+    prefillUrl: String = "",
+    allowAddServer: Boolean = true,
+    preselectServerId: Long = 0,
+    onAddServer: ((String) -> Unit)? = null,
+    onDone: (() -> Unit)? = null
+) {
+    val servers = Store(this).servers()
+    val urlField = textField("URL", InputType.TYPE_TEXT_VARIATION_URI)
+        .apply { setFieldText(prefillUrl) }
+
     val names = servers.map { it.name.ifEmpty { it.host } }.toMutableList()
     if (allowAddServer) names.add("Add server…")
-    if (names.isEmpty()) names.add("(no servers — add one in Settings)")
-    val spinner = Spinner(this).apply {
-        adapter = ArrayAdapter(this@showAddDialog, android.R.layout.simple_spinner_dropdown_item, names)
+    if (names.isEmpty()) names.add("(no servers)")
+
+    val dropdown = AutoCompleteTextView(this).apply {
+        setAdapter(ArrayAdapter(this@showAddDialog,
+            android.R.layout.simple_dropdown_item_1line, names))
+        inputType = InputType.TYPE_NULL
+        keyListener = null
     }
-    val layout = vbox(urlField, spinner).apply { setPadding(dp(20), dp(10), dp(20), 0) }
-    val dlg = AlertDialog.Builder(this).setTitle("Add file").setView(layout)
+    val serverField = TextInputLayout(this, null,
+        com.google.android.material.R.attr.textInputOutlinedStyle).apply {
+        hint = "Server"
+        endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU
+        addView(dropdown)
+    }
+    var dlg: androidx.appcompat.app.AlertDialog? = null
+    var selectedPos = servers.indexOfFirst { it.id == preselectServerId }
+        .takeIf { it >= 0 } ?: 0
+    dropdown.setText(names.getOrElse(selectedPos) { names.first() }, false)
+    dropdown.setOnItemClickListener { _, _, pos, _ ->
+        selectedPos = pos
+        if (allowAddServer && pos == servers.size) {
+            // Bug fix: this used to do nothing. Open add-server and let
+            // the caller reopen us with the new server selected.
+            dlg?.dismiss()
+            onAddServer?.invoke(urlField.fieldText().trim())
+        }
+    }
+
+    val layout = vbox(urlField, serverField)
+        .apply { setPadding(dp(20), dp(8), dp(20), 0) }
+    dlg = MaterialAlertDialogBuilder(this).setTitle("Add file").setView(layout)
         .setPositiveButton("Start", null)
         .setNeutralButton("After Active", null)
         .setNegativeButton("Cancel") { _, _ -> onDone?.invoke() }
         .setOnCancelListener { onDone?.invoke() }
         .create()
     dlg.setOnShowListener {
-        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            handleAdd(urlField.text.toString().trim(), spinner.selectedItemPosition,
-                servers, allowAddServer, queued = false, dlg, onDone)
-        }
-        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
-            handleAdd(urlField.text.toString().trim(), spinner.selectedItemPosition,
-                servers, allowAddServer, queued = true, dlg, onDone)
-        }
+        dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+                handleAdd(urlField.fieldText().trim(), selectedPos, servers,
+                    queued = false, dlg, onDone)
+            }
+        dlg.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL)
+            .setOnClickListener {
+                handleAdd(urlField.fieldText().trim(), selectedPos, servers,
+                    queued = true, dlg, onDone)
+            }
     }
     dlg.show()
 }
 
-private fun Activity.handleAdd(url: String, pos: Int, servers: List<Server>,
-                               allowAddServer: Boolean, queued: Boolean,
-                               dlg: AlertDialog, onDone: (() -> Unit)?) {
-    if (allowAddServer && pos == servers.size) {
-        dlg.dismiss()
-        startActivity(Intent(this, ServerEditActivity::class.java))
-        onDone?.invoke(); return
+private fun AppCompatActivity.handleAdd(
+    url: String, pos: Int, servers: List<Server>, queued: Boolean,
+    dlg: androidx.appcompat.app.AlertDialog, onDone: (() -> Unit)?
+) {
+    if (servers.isEmpty() || pos !in servers.indices) {
+        Toast.makeText(this, "Add a server first", Toast.LENGTH_LONG).show(); return
     }
-    if (servers.isEmpty()) { Toast.makeText(this, "Add a server first", Toast.LENGTH_LONG).show(); return }
     if (!url.startsWith("http://") && !url.startsWith("https://")) {
         Toast.makeText(this, "Enter a valid http(s) URL", Toast.LENGTH_LONG).show(); return
     }
@@ -62,7 +99,7 @@ private fun Activity.handleAdd(url: String, pos: Int, servers: List<Server>,
     onDone?.invoke()
 }
 
-class ShareActivity : Activity() {
+class ShareActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         val text = intent?.getStringExtra(Intent.EXTRA_TEXT) ?: ""

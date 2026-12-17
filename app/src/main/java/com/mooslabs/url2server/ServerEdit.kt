@@ -1,26 +1,31 @@
 package com.mooslabs.url2server
 
-import android.app.Activity
-import android.app.AlertDialog
+import android.content.Intent
 import android.net.wifi.WifiManager
 import android.os.Bundle
 import android.text.InputType
-import android.view.View
-import android.widget.*
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
+import android.widget.ProgressBar
+import android.widget.ScrollView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputLayout
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
-class ServerEditActivity : Activity() {
+class ServerEditActivity : AppCompatActivity() {
     private var existing: Server? = null
-    private lateinit var protocolSpinner: Spinner
-    private lateinit var nameField: EditText
-    private lateinit var hostField: EditText
-    private lateinit var portField: EditText
-    private lateinit var userField: EditText
-    private lateinit var passField: EditText
-    private lateinit var pathField: EditText
+    private lateinit var protocolField: AutoCompleteTextView
+    private lateinit var nameField: TextInputLayout
+    private lateinit var hostField: TextInputLayout
+    private lateinit var portField: TextInputLayout
+    private lateinit var userField: TextInputLayout
+    private lateinit var passField: TextInputLayout
+    private lateinit var pathField: TextInputLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,57 +33,59 @@ class ServerEditActivity : Activity() {
         existing = if (id > 0) Store(this).server(id) else null
         val s = existing ?: Server()
 
-        protocolSpinner = Spinner(this).apply {
-            adapter = ArrayAdapter(this@ServerEditActivity,
-                android.R.layout.simple_spinner_dropdown_item,
-                Protocol.values().map { it.label })
-            setSelection(s.protocol.ordinal)
-            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, i: Long) {
-                    val proto = Protocol.values()[pos]
-                    val cur = portField.text.toString().toIntOrNull()
-                    if (cur == null || Protocol.values().any { it.defaultPort == cur })
-                        portField.setText(proto.defaultPort.toString())
-                }
-                override fun onNothingSelected(p: AdapterView<*>?) {}
+        protocolField = AutoCompleteTextView(this).apply {
+            setAdapter(ArrayAdapter(this@ServerEditActivity,
+                android.R.layout.simple_dropdown_item_1line,
+                Protocol.values().map { it.label }))
+            inputType = InputType.TYPE_NULL; keyListener = null
+            setText(s.protocol.label, false)
+            setOnItemClickListener { _, _, pos, _ ->
+                val proto = Protocol.values()[pos]
+                val cur = portField.fieldText().toIntOrNull()
+                if (cur == null || Protocol.values().any { it.defaultPort == cur })
+                    portField.setFieldText(proto.defaultPort.toString())
             }
         }
-        nameField = editText("Name (e.g. Home router)").apply { setText(s.name) }
-        hostField = editText("Server (host or IP)").apply { setText(s.host) }
-        portField = editText("Port", InputType.TYPE_CLASS_NUMBER).apply { setText(s.port.toString()) }
-        userField = editText("Username").apply { setText(s.username) }
-        passField = editText("Password",
+        val protocolLayout = TextInputLayout(this, null,
+            com.google.android.material.R.attr.textInputOutlinedStyle).apply {
+            hint = "Protocol"
+            endIconMode = TextInputLayout.END_ICON_DROPDOWN_MENU
+            addView(protocolField)
+        }
+        nameField = textField("Name (e.g. Home router)").apply { setFieldText(s.name) }
+        hostField = textField("Server (host or IP)").apply { setFieldText(s.host) }
+        portField = textField("Port", InputType.TYPE_CLASS_NUMBER)
+            .apply { setFieldText(s.port.toString()) }
+        userField = textField("Username").apply { setFieldText(s.username) }
+        passField = textField("Password",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-            .apply { setText(s.password) }
-        pathField = editText("Path").apply { setText(s.path) }
-
-        val scanBtn = btn("Scan") { scan() }
-        val browseBtn = btn("Browse") { browse() }
-        val saveBtn = btn("Save") { save() }
-        val cancelBtn = btn("Cancel") { finish() }
+            .apply { setFieldText(s.password) }
+        pathField = textField("Path").apply { setFieldText(Paths.normalizeDir(s.path)) }
 
         val col = vbox(
-            textView(if (existing == null) "Add server" else "Edit server", 20f, bold = true),
-            textView("Protocol"), protocolSpinner,
-            nameField,
-            hbox(hostField.apply { layoutParams = weight() }, scanBtn),
+            textView(if (existing == null) "Add server" else "Edit server", 22f, bold = true),
+            protocolLayout, nameField,
+            hbox(hostField.apply { layoutParams = weight() },
+                outlinedBtn("Scan") { scan() }),
             portField, userField, passField,
-            hbox(pathField.apply { layoutParams = weight() }, browseBtn),
-            hbox(saveBtn.apply { layoutParams = weight() },
-                cancelBtn.apply { layoutParams = weight() })
+            hbox(pathField.apply { layoutParams = weight() },
+                outlinedBtn("Browse") { browse(Paths.normalizeDir(pathField.fieldText())) }),
+            hbox(btn("Save") { save() }.apply { layoutParams = weight() },
+                outlinedBtn("Cancel") { finish() }.apply { layoutParams = weight() })
         ).apply { setPadding(dp(16), dp(16), dp(16), dp(16)) }
         setContentView(ScrollView(this).apply { addView(col) })
     }
 
     private fun collect(): Server = Server(
         id = existing?.id ?: 0,
-        name = nameField.text.toString().trim(),
-        protocol = Protocol.values()[protocolSpinner.selectedItemPosition],
-        host = hostField.text.toString().trim(),
-        port = portField.text.toString().toIntOrNull() ?: 0,
-        username = userField.text.toString().trim(),
-        password = passField.text.toString(),
-        path = pathField.text.toString().trim().ifEmpty { "/" }
+        name = nameField.fieldText().trim(),
+        protocol = Protocol.values().firstOrNull { it.label == protocolField.text.toString() }
+            ?: Protocol.FTP,
+        host = hostField.fieldText().trim(),
+        port = portField.fieldText().toIntOrNull() ?: 0,
+        username = userField.fieldText().trim(),
+        password = passField.fieldText(),
+        path = Paths.normalizeDir(pathField.fieldText())
     )
 
     private fun save() {
@@ -87,24 +94,27 @@ class ServerEditActivity : Activity() {
             info("Connection failed", "Error: enter a valid server and port."); return
         }
         if (s.name.isEmpty()) s.name = s.host
-        val spinner = AlertDialog.Builder(this).setTitle("Testing connection…")
-            .setView(ProgressBar(this)).setCancelable(false).create()
+        pathField.setFieldText(s.path)
+        val spinner = MaterialAlertDialogBuilder(this).setTitle("Testing connection…")
+            .setView(ProgressBar(this).apply { setPadding(dp(24), dp(16), dp(24), dp(16)) })
+            .setCancelable(false).create()
         spinner.show()
         thread {
-            val client = clientFor(s)
+            val client = clientFor(s, applicationContext)
             val result = runCatching { client.probe() }
             client.close()
             runOnUiThread {
                 spinner.dismiss()
                 if (result.isSuccess) {
                     s.supportsResume = result.getOrNull()
-                    Store(this).saveServer(s)
+                    val savedId = Store(this).saveServer(s)
                     Toast.makeText(this, "Saved" +
                         if (s.supportsResume == true) " (resume supported)"
                         else " (no resume — fallback mode)", Toast.LENGTH_LONG).show()
+                    setResult(RESULT_OK, Intent().putExtra("serverId", savedId))
                     finish()
                 } else {
-                    AlertDialog.Builder(this).setTitle("Connection failed")
+                    MaterialAlertDialogBuilder(this).setTitle("Connection failed")
                         .setMessage("Error: ${result.exceptionOrNull()?.message}")
                         .setPositiveButton("OK", null).show()
                 }
@@ -112,15 +122,19 @@ class ServerEditActivity : Activity() {
         }
     }
 
-    private fun browse() {
+    /** Browse: tapping a folder navigates INTO it; only (Select) picks
+     *  the current folder. Path always written with trailing '/'. */
+    private fun browse(dir: String) {
         val s = collect()
         if (s.host.isEmpty()) { info("Browse", "Enter the server first."); return }
-        val spinner = AlertDialog.Builder(this).setTitle("Loading…")
-            .setView(ProgressBar(this)).setCancelable(false).create()
+        val current = Paths.normalizeDir(dir)
+        val spinner = MaterialAlertDialogBuilder(this).setTitle("Loading…")
+            .setView(ProgressBar(this).apply { setPadding(dp(24), dp(16), dp(24), dp(16)) })
+            .setCancelable(false).create()
         spinner.show()
         thread {
-            val client = clientFor(s)
-            val result = runCatching { client.listDirs(s.path) }
+            val client = clientFor(s, applicationContext)
+            val result = runCatching { client.listDirs(current) }
             client.close()
             runOnUiThread {
                 spinner.dismiss()
@@ -129,14 +143,16 @@ class ServerEditActivity : Activity() {
                     return@runOnUiThread
                 }
                 val dirs = result.getOrNull() ?: emptyList()
-                val items = (listOf("..") + dirs).toTypedArray()
-                AlertDialog.Builder(this).setTitle(s.path)
-                    .setItems(items) { _, which ->
+                val items = (if (current != "/") listOf("..") else emptyList()) +
+                    dirs.map { "$it/" }
+                MaterialAlertDialogBuilder(this).setTitle(current)
+                    .setItems(items.toTypedArray()) { _, which ->
                         val picked = items[which]
-                        pathField.setText(
-                            if (picked == "..") s.path.trimEnd('/').substringBeforeLast('/', "/")
-                                .ifEmpty { "/" }
-                            else joinPath(s.path, picked))
+                        browse(if (picked == "..") Paths.parentDir(current)
+                               else Paths.joinDir(current, picked.trimEnd('/')))
+                    }
+                    .setPositiveButton("Select") { _, _ ->
+                        pathField.setFieldText(current)
                     }
                     .setNegativeButton("Close", null).show()
             }
@@ -148,8 +164,9 @@ class ServerEditActivity : Activity() {
         @Suppress("DEPRECATION") val ipInt = wm?.connectionInfo?.ipAddress ?: 0
         if (ipInt == 0) { info("Scan", "Not connected to Wi-Fi."); return }
         val base = "${ipInt and 0xff}.${ipInt shr 8 and 0xff}.${ipInt shr 16 and 0xff}."
-        val spinner = AlertDialog.Builder(this).setTitle("Scanning $base* …")
-            .setView(ProgressBar(this)).setCancelable(false).create()
+        val spinner = MaterialAlertDialogBuilder(this).setTitle("Scanning $base* …")
+            .setView(ProgressBar(this).apply { setPadding(dp(24), dp(16), dp(24), dp(16)) })
+            .setCancelable(false).create()
         spinner.show()
         thread {
             val found = mutableListOf<Pair<String, Int>>()
@@ -168,16 +185,22 @@ class ServerEditActivity : Activity() {
             pool.shutdown()
             runOnUiThread {
                 spinner.dismiss()
-                if (found.isEmpty()) { info("Scan", "No FTP/SMB/SFTP servers found on this network."); return@runOnUiThread }
-                val labels = found.sortedBy { it.first }.map {
-                    "${it.first}  (${when (it.second) { 21 -> "FTP"; 445 -> "SMB"; else -> "SFTP" }} :${it.second})"
+                if (found.isEmpty()) {
+                    info("Scan", "No FTP/SMB/SFTP servers found on this network.")
+                    return@runOnUiThread
+                }
+                val sorted = found.sortedWith(compareBy({ it.first }, { it.second }))
+                val labels = sorted.map {
+                    "${it.first}  (${when (it.second) {
+                        21 -> "FTP"; 445 -> "SMB"; else -> "SFTP" }} :${it.second})"
                 }.toTypedArray()
-                AlertDialog.Builder(this).setTitle("Found servers")
+                MaterialAlertDialogBuilder(this).setTitle("Found servers")
                     .setItems(labels) { _, which ->
-                        val (host, port) = found.sortedBy { it.first }[which]
-                        hostField.setText(host); portField.setText(port.toString())
-                        protocolSpinner.setSelection(
-                            when (port) { 21 -> 0; 445 -> 1; else -> 2 })
+                        val (host, port) = sorted[which]
+                        hostField.setFieldText(host)
+                        portField.setFieldText(port.toString())
+                        protocolField.setText(
+                            when (port) { 21 -> "FTP"; 445 -> "SMB"; else -> "SFTP" }, false)
                     }
                     .setNegativeButton("Close", null).show()
             }

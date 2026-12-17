@@ -23,7 +23,7 @@ data class Server(
     var password: String = "", var path: String = "/",
     var supportsResume: Boolean? = null
 ) {
-    fun displayPath(): String = "${protocol.label.lowercase()}://$host:$port$path"
+    fun displayPath(): String = "${protocol.label.lowercase()}://$host:$port${Paths.normalizeDir(path)}"
 }
 
 enum class TState { QUEUED, RUNNING, PAUSED, COMPLETED, CANCELLED, FAILED }

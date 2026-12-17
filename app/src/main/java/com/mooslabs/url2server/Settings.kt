@@ -1,7 +1,6 @@
 package com.mooslabs.url2server
 
-import android.app.Activity
-import android.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Canvas
@@ -20,20 +19,26 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
-class SettingsActivity : Activity() {
+class SettingsActivity : androidx.appcompat.app.AppCompatActivity() {
     private var tab = 0
     private lateinit var container: FrameLayout
-    private lateinit var tabServers: Button
-    private lateinit var tabHealth: Button
+    private lateinit var tabs: com.google.android.material.tabs.TabLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        tabServers = btn("Servers") { tab = 0; show() }
-        tabHealth = btn("Health checks") { tab = 1; show() }
+        tabs = com.google.android.material.tabs.TabLayout(this).apply {
+            addTab(newTab().setText("Servers"))
+            addTab(newTab().setText("Health checks"))
+            addOnTabSelectedListener(object :
+                com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(t: com.google.android.material.tabs.TabLayout.Tab) {
+                    tab = t.position; show() }
+                override fun onTabUnselected(t: com.google.android.material.tabs.TabLayout.Tab) {}
+                override fun onTabReselected(t: com.google.android.material.tabs.TabLayout.Tab) {}
+            })
+        }
         container = FrameLayout(this)
-        setContentView(vbox(
-            hbox(tabServers.apply { layoutParams = weight() },
-                tabHealth.apply { layoutParams = weight() }),
+        setContentView(vbox(tabs,
             container.apply {
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
@@ -43,8 +48,7 @@ class SettingsActivity : Activity() {
     override fun onResume() { super.onResume(); show() }
 
     private fun show() {
-        tabServers.setBackgroundColor(if (tab == 0) Color.parseColor("#BBDEFB") else Color.TRANSPARENT)
-        tabHealth.setBackgroundColor(if (tab == 1) Color.parseColor("#BBDEFB") else Color.TRANSPARENT)
+        if (!::container.isInitialized) return
         container.removeAllViews()
         container.addView(if (tab == 0) serversView() else healthView())
     }
@@ -85,9 +89,12 @@ class SettingsActivity : Activity() {
         })
         helper.attachToRecyclerView(list)
         frame.addView(list)
-        val fab = btn("+") { startActivity(Intent(this, ServerEditActivity::class.java)) }.apply {
-            textSize = 22f
-            layoutParams = FrameLayout.LayoutParams(dp(56), dp(56),
+        val fab = com.google.android.material.floatingactionbutton.FloatingActionButton(this).apply {
+            setImageResource(android.R.drawable.ic_input_add)
+            contentDescription = "Add server"
+            setOnClickListener { startActivity(Intent(this@SettingsActivity, ServerEditActivity::class.java)) }
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(16), dp(16)) }
         }
         frame.addView(fab)
@@ -96,21 +103,24 @@ class SettingsActivity : Activity() {
 
     inner class ServerAdapter(val items: List<Server>, val onTap: (Server) -> Unit) :
         RecyclerView.Adapter<ServerAdapter.Holder>() {
-        inner class Holder(val root: LinearLayout) : RecyclerView.ViewHolder(root) {
+        inner class Holder(val root: com.google.android.material.card.MaterialCardView) : RecyclerView.ViewHolder(root) {
             val name = textView("", 16f, bold = true)
             val path = textView("", 13f)
             init {
-                root.orientation = LinearLayout.VERTICAL
-                root.setPadding(dp(10), dp(8), dp(10), dp(8))
-                root.setBackgroundColor(Color.WHITE)
-                root.addView(name); root.addView(path)
+                val col = LinearLayout(this@SettingsActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    addView(name); addView(path)
+                }
+                root.addView(col)
+                root.radius = dp(12).toFloat(); root.cardElevation = dp(2).toFloat()
                 root.layoutParams = RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    .apply { bottomMargin = dp(6) }
+                    .apply { bottomMargin = dp(8); leftMargin = dp(4); rightMargin = dp(4) }
             }
         }
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            Holder(LinearLayout(this@SettingsActivity))
+            Holder(com.google.android.material.card.MaterialCardView(this@SettingsActivity))
         override fun getItemCount() = items.size
         override fun onBindViewHolder(h: Holder, pos: Int) {
             val s = items[pos]
@@ -141,7 +151,7 @@ class SettingsActivity : Activity() {
         val pm = getSystemService(PowerManager::class.java)
         val battOk = pm.isIgnoringBatteryOptimizations(packageName)
         row("Battery unrestricted", "So Android does not kill long transfers in the background.", battOk) {
-            AlertDialog.Builder(this).setTitle("Battery unrestricted")
+            MaterialAlertDialogBuilder(this).setTitle("Battery unrestricted")
                 .setMessage("Allow URL2Server to run in the background without battery restrictions.")
                 .setPositiveButton("OK") { _, _ ->
                     runCatching {

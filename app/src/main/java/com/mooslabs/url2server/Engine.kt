@@ -1,0 +1,336 @@
+package com.mooslabs.url2server
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import androidx.core.app.NotificationCompat
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLDecoder
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import kotlin.concurrent.thread
+
+object Engine {
+    val speeds = ConcurrentHashMap<Long, Pair<Long, Long>>() // id -> (dlBps, ulBps)
+    @Volatile var listener: (() -> Unit)? = null
+    private val running = ConcurrentHashMap<Long, Thread>()
+    private val flags = ConcurrentHashMap<Long, String>() // pause/cancel
+    @Volatile private var anyPrioritized = false
+
+    fun notifyChanged() { listener?.invoke() }
+
+    fun start(ctx: Context, t: Transfer) {
+        if (running.containsKey(t.id)) return
+        flags.remove(t.id)
+        val th = thread(name = "transfer-${t.id}", priority = if (t.prioritized) Thread.MAX_PRIORITY else Thread.NORM_PRIORITY) {
+            try { run(ctx.applicationContext, t.id) }
+            finally { running.remove(t.id); speeds.remove(t.id); notifyChanged(); maybeStartQueued(ctx) }
+        }
+        running[t.id] = th
+    }
+    fun pause(id: Long) { flags[id] = "pause" }
+    fun cancel(id: Long) { flags[id] = "cancel" }
+    fun isRunning(id: Long) = running.containsKey(id)
+
+    fun maybeStartQueued(ctx: Context) {
+        val store = Store(ctx)
+        val all = store.transfers()
+        val activeRunning = all.any { it.state == TState.RUNNING }
+        if (activeRunning) return
+        val next = all.filter { it.state == TState.QUEUED }.minByOrNull { it.startedAt } ?: return
+        next.state = TState.RUNNING; store.saveTransfer(next)
+        startService(ctx); start(ctx, next); notifyChanged()
+    }
+
+    fun startService(ctx: Context) {
+        val i = Intent(ctx, TransferService::class.java)
+        if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i) else ctx.startService(i)
+    }
+
+    private class Paused : Exception()
+    private class Cancelled : Exception()
+
+    private fun checkFlag(id: Long) {
+        when (flags[id]) { "pause" -> throw Paused(); "cancel" -> throw Cancelled() }
+    }
+
+    private fun filenameFrom(url: String, conn: HttpURLConnection): String {
+        conn.getHeaderField("Content-Disposition")?.let { cd ->
+            Regex("filename\\*?=(?:UTF-8'')?\"?([^\";]+)\"?", RegexOption.IGNORE_CASE)
+                .find(cd)?.let { return URLDecoder.decode(it.groupValues[1].trim(), "UTF-8") }
+        }
+        val path = conn.url.path.substringAfterLast('/')
+        if (path.isNotBlank()) return URLDecoder.decode(path, "UTF-8")
+        return "download-${System.currentTimeMillis()}"
+    }
+
+    private fun openHttp(url: String, offset: Long): HttpURLConnection {
+        var u = URL(url); var redirects = 0
+        while (true) {
+            val c = u.openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = false
+            c.connectTimeout = 20000; c.readTimeout = 60000
+            c.setRequestProperty("User-Agent", "URL2Server/1.0")
+            if (offset > 0) c.setRequestProperty("Range", "bytes=$offset-")
+            val code = c.responseCode
+            if (code in 301..308 && code != 304) {
+                val loc = c.getHeaderField("Location") ?: throw IOException("Redirect without Location")
+                c.disconnect(); u = URL(u, loc)
+                if (++redirects > 10) throw IOException("Too many redirects")
+                continue
+            }
+            if (code !in 200..299) { c.disconnect(); throw IOException("HTTP $code from source") }
+            return c
+        }
+    }
+
+    private fun run(ctx: Context, id: Long) {
+        val store = Store(ctx)
+        var attempt = 0
+        while (true) {
+            val t = store.transfer(id) ?: return
+            val server = store.server(t.serverId)
+            if (server == null) { fail(ctx, store, t, "Server deleted"); return }
+            try {
+                transferOnce(ctx, store, t, server)
+                val done = store.transfer(id) ?: return
+                done.state = TState.COMPLETED; done.error = ""
+                if (done.totalSize > 0) { done.downloaded = done.totalSize; done.uploaded = done.totalSize }
+                store.saveTransfer(done)
+                Notifier.done(ctx, done)
+                return
+            } catch (e: Paused) {
+                val cur = store.transfer(id) ?: return
+                cur.state = TState.PAUSED; store.saveTransfer(cur); return
+            } catch (e: Cancelled) {
+                val cur = store.transfer(id) ?: return
+                cleanup(ctx, cur, server)
+                cur.state = TState.CANCELLED; store.saveTransfer(cur); return
+            } catch (e: Exception) {
+                attempt++
+                val cur = store.transfer(id) ?: return
+                if (flags[id] == "pause") { cur.state = TState.PAUSED; store.saveTransfer(cur); return }
+                if (flags[id] == "cancel") {
+                    cleanup(ctx, cur, server); cur.state = TState.CANCELLED; store.saveTransfer(cur); return
+                }
+                if (attempt >= 5) { fail(ctx, store, cur, e.message ?: "Failed"); return }
+                cur.error = "Retry $attempt: ${e.message}"; store.saveTransfer(cur); notifyChanged()
+                Thread.sleep(2000L * attempt * attempt)
+            }
+        }
+    }
+
+    private fun fail(ctx: Context, store: Store, t: Transfer, msg: String) {
+        t.state = TState.FAILED; t.error = msg; store.saveTransfer(t)
+        Notifier.failed(ctx, t, msg)
+    }
+
+    private fun cleanup(ctx: Context, t: Transfer, server: Server) {
+        runCatching { File(ctx.filesDir, "dl-${t.id}.part").delete() }
+        if (t.remotePath.isNotEmpty()) runCatching {
+            val c = clientFor(server); c.delete(t.remotePath); c.close()
+        }
+    }
+
+    private fun transferOnce(ctx: Context, store: Store, t: Transfer, server: Server) {
+        val client = clientFor(server)
+        try {
+            // Per-operation resume detection.
+            var resume = server.supportsResume
+            if (resume == null) {
+                resume = client.probe()
+                server.supportsResume = resume; store.saveServer(server)
+            }
+            if (t.filename.isEmpty()) {
+                val head = openHttp(t.url, 0)
+                t.filename = filenameFrom(t.url, head)
+                if (head.contentLengthLong > 0) t.totalSize = head.contentLengthLong
+                head.disconnect()
+                store.saveTransfer(t)
+            }
+            if (t.remotePath.isEmpty()) {
+                t.remotePath = autoRename(client, server.path, t.filename)
+                store.saveTransfer(t)
+            }
+            if (resume) streaming(ctx, store, t, server, client)
+            else fallback(ctx, store, t, server, client)
+        } finally { client.close() }
+    }
+
+    private fun streaming(ctx: Context, store: Store, t: Transfer, server: Server, client: ServerClient) {
+        var offset = client.size(t.remotePath).coerceAtLeast(0)
+        if (t.totalSize > 0 && offset >= t.totalSize) {
+            t.downloaded = t.totalSize; t.uploaded = t.totalSize; store.saveTransfer(t); return
+        }
+        val conn = openHttp(t.url, offset)
+        if (offset > 0 && conn.responseCode == 200) offset = 0 // Range ignored: restart
+        if (t.totalSize <= 0) {
+            val len = conn.contentLengthLong
+            if (len > 0) t.totalSize = len + offset
+        }
+        t.downloaded = offset; t.uploaded = offset; store.saveTransfer(t)
+        val input = conn.inputStream
+        val output = client.openWrite(t.remotePath, offset)
+        try { pump(ctx, store, t, input, output, offset, both = true) }
+        finally { runCatching { output.close() }; runCatching { input.close() }; conn.disconnect() }
+    }
+
+    private fun fallback(ctx: Context, store: Store, t: Transfer, server: Server, client: ServerClient) {
+        val local = File(ctx.filesDir, "dl-${t.id}.part")
+        var offset = if (local.exists()) local.length() else 0
+        if (t.totalSize <= 0 || offset < t.totalSize) {
+            if (t.totalSize > 0 && localFreeBytes(ctx.filesDir) < t.totalSize - offset)
+                throw IOException("Not enough free space on phone for fallback download")
+            val conn = openHttp(t.url, offset)
+            if (offset > 0 && conn.responseCode == 200) { offset = 0; local.delete() }
+            if (t.totalSize <= 0 && conn.contentLengthLong > 0) t.totalSize = conn.contentLengthLong + offset
+            if (t.totalSize > 0 && localFreeBytes(ctx.filesDir) < t.totalSize - offset)
+                throw IOException("Not enough free space on phone for fallback download")
+            t.downloaded = offset; store.saveTransfer(t)
+            val input = conn.inputStream
+            val output = java.io.FileOutputStream(local, offset > 0)
+            try { pump(ctx, store, t, input, output, offset, both = false) }
+            finally { runCatching { output.close() }; runCatching { input.close() }; conn.disconnect() }
+        }
+        // Upload phase.
+        t.uploaded = 0; store.saveTransfer(t)
+        val input = local.inputStream()
+        val output = client.openWrite(t.remotePath, 0)
+        try { pump(ctx, store, t, input, output, 0, both = false, uploadPhase = true) }
+        finally { runCatching { output.close() }; runCatching { input.close() } }
+        local.delete()
+    }
+
+    private fun pump(ctx: Context, store: Store, t: Transfer, input: InputStream,
+                     output: java.io.OutputStream, start: Long, both: Boolean,
+                     uploadPhase: Boolean = false) {
+        val buf = ByteArray(64 * 1024)
+        var done = start
+        var lastTime = System.currentTimeMillis(); var lastBytes = done
+        var lastSave = 0L
+        anyPrioritized = store.transfers().any { it.prioritized && it.state == TState.RUNNING }
+        while (true) {
+            checkFlag(t.id)
+            val n = input.read(buf)
+            if (n < 0) break
+            output.write(buf, 0, n)
+            done += n
+            // Prioritized transfers get max speed: throttle others while one is prioritized.
+            if (!t.prioritized && anyPrioritized) Thread.sleep(30)
+            val now = System.currentTimeMillis()
+            if (now - lastTime >= 500) {
+                val bps = (done - lastBytes) * 1000 / (now - lastTime)
+                speeds[t.id] = if (uploadPhase) (0L to bps) else if (both) (bps to bps) else (bps to 0L)
+                lastTime = now; lastBytes = done
+                if (both) { t.downloaded = done; t.uploaded = done }
+                else if (uploadPhase) t.uploaded = done else t.downloaded = done
+                if (now - lastSave >= 2000) { store.saveTransfer(t); lastSave = now }
+                Notifier.progress(ctx, t)
+                notifyChanged()
+            }
+        }
+        output.flush()
+        if (both) { t.downloaded = done; t.uploaded = done }
+        else if (uploadPhase) t.uploaded = done else t.downloaded = done
+        store.saveTransfer(t); notifyChanged()
+    }
+}
+
+object Notifier {
+    const val CHANNEL = "transfers"
+    fun ensure(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Transfers", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("alerts", "Transfer alerts", NotificationManager.IMPORTANCE_DEFAULT))
+    }
+    private fun openIntent(ctx: Context): PendingIntent = PendingIntent.getActivity(
+        ctx, 0, Intent(ctx, MainActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    fun progress(ctx: Context, t: Transfer) {
+        ensure(ctx)
+        val pct = if (t.totalSize > 0) (t.uploaded * 100 / t.totalSize).toInt() else 0
+        val n = NotificationCompat.Builder(ctx, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(t.filename.ifEmpty { "Downloading…" })
+            .setContentText("Download ${Fmt.pct(t.downloaded, t.totalSize)} / Upload ${Fmt.pct(t.uploaded, t.totalSize)}")
+            .setProgress(100, pct, t.totalSize <= 0)
+            .setOngoing(true).setOnlyAlertOnce(true)
+            .setContentIntent(openIntent(ctx)).build()
+        ctx.getSystemService(NotificationManager::class.java).notify(1000 + t.id.toInt(), n)
+    }
+    fun done(ctx: Context, t: Transfer) {
+        ensure(ctx)
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.cancel(1000 + t.id.toInt())
+        nm.notify(2000 + t.id.toInt(), NotificationCompat.Builder(ctx, "alerts")
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle("Completed: ${t.filename}")
+            .setContentText(t.remotePath).setAutoCancel(true)
+            .setContentIntent(openIntent(ctx)).build())
+    }
+    fun failed(ctx: Context, t: Transfer, msg: String) {
+        ensure(ctx)
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.cancel(1000 + t.id.toInt())
+        nm.notify(3000 + t.id.toInt(), NotificationCompat.Builder(ctx, "alerts")
+            .setSmallIcon(android.R.drawable.stat_notify_error)
+            .setContentTitle("Failed: ${t.filename}")
+            .setContentText(msg).setStyle(NotificationCompat.BigTextStyle().bigText(msg))
+            .setAutoCancel(true).setContentIntent(openIntent(ctx)).build())
+    }
+}
+
+class TransferService : Service() {
+    private var wake: PowerManager.WakeLock? = null
+    override fun onBind(intent: Intent?): IBinder? = null
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Notifier.ensure(this)
+        val n: Notification = NotificationCompat.Builder(this, Notifier.CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle("URL2Server").setContentText("Transfers running")
+            .setOngoing(true).build()
+        if (Build.VERSION.SDK_INT >= 34)
+            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        else startForeground(1, n)
+        wake = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "URL2Server:transfer")
+            .apply { setReferenceCounted(false); acquire(6 * 60 * 60 * 1000L) }
+        // Auto-resume anything that was running/queued (app death / restart).
+        val store = Store(this)
+        val all = store.transfers()
+        all.filter { it.state == TState.RUNNING }.forEach { Engine.start(this, it) }
+        if (all.none { it.state == TState.RUNNING }) Engine.maybeStartQueued(this)
+        thread {
+            while (true) {
+                Thread.sleep(5000)
+                val cur = Store(this).transfers()
+                if (cur.none { it.state == TState.RUNNING }) {
+                    stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); break
+                }
+            }
+        }
+        return START_STICKY
+    }
+    override fun onDestroy() { runCatching { wake?.release() }; super.onDestroy() }
+}
+
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        val all = Store(ctx).transfers()
+        if (all.any { it.state == TState.RUNNING || it.state == TState.QUEUED })
+            Engine.startService(ctx)
+    }
+}

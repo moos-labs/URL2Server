@@ -55,7 +55,11 @@ fun autoRename(client: ServerClient, dir: String, filename: String): String {
 }
 
 private fun friendly(e: Exception): IOException {
-    val m = e.message ?: e.javaClass.simpleName
+    var root: Throwable = e
+    while (root.cause != null && root.cause !== root) root = root.cause!!
+    val causeMsg = root.message?.takeIf { it.isNotBlank() && it != e.message }
+    val m = (e.message ?: e.javaClass.simpleName) +
+        (causeMsg?.let { " (cause: $it)" } ?: "")
     return IOException(when {
         m.contains("530") || m.contains("Login", true) || m.contains("auth", true) ||
             m.contains("Access is denied", true) || m.contains("401") || m.contains("403") ->
@@ -74,7 +78,7 @@ class FtpClient(private val s: Server) : ServerClient {
     private fun connect(): FTPClient {
         ftp?.let { if (it.isConnected) return it }
         val c = FTPClient()
-        c.connectTimeout = 15000; c.defaultTimeout = 30000; c.dataTimeout = java.time.Duration.ofSeconds(60); c.controlKeepAliveTimeout = java.time.Duration.ofSeconds(30)
+        c.connectTimeout = 15000; c.defaultTimeout = 30000; c.dataTimeout = java.time.Duration.ofSeconds(60); c.controlKeepAliveTimeout = 30
         try {
             c.connect(s.host, s.port)
             if (!c.login(s.username.ifEmpty { "anonymous" }, s.password))
@@ -143,6 +147,7 @@ class SmbClient(private val s: Server) : ServerClient {
             setProperty("jcifs.smb.client.maxVersion", maxVersion)
             setProperty("jcifs.resolveOrder", "DNS")
             setProperty("jcifs.smb.client.dfs.disabled", "true")
+            setProperty("jcifs.smb.client.port139.enabled", "true")
             setProperty("jcifs.smb.client.signingPreferred", "false")
             setProperty("jcifs.smb.client.ipcSigningEnforced", "false")
             setProperty("jcifs.smb.client.disablePlainTextPasswords", "false")
@@ -151,7 +156,7 @@ class SmbClient(private val s: Server) : ServerClient {
             setProperty("jcifs.smb.client.connTimeout", "15000")
         }
         val base = BaseContext(PropertyConfiguration(props))
-        return if (s.username.isEmpty()) base.withGuestCredentials()
+        return if (s.username.isEmpty()) base.withAnonymousCredentials()
         else base.withCredentials(NtlmPasswordAuthenticator(null, s.username, s.password))
     }
     private var ctx: CIFSContext? = null

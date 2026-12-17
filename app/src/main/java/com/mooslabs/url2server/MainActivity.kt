@@ -25,7 +25,8 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
     private lateinit var adapter: TransferAdapter
     private lateinit var tabs: com.google.android.material.tabs.TabLayout
     private var pendingUrl: String = ""
-    private val addServerLauncher = registerForActivityResult(
+    private val addServerLauncher: androidx.activity.result.ActivityResultLauncher<Intent> =
+        registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
         val newId = r.data?.getLongExtra("serverId", 0) ?: 0
         showAddDialog(prefillUrl = pendingUrl, preselectServerId = newId,

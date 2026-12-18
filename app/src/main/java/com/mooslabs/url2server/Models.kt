@@ -132,4 +132,10 @@ object Fmt {
     fun speed(bps: Long): String = size(bps) + "/s"
     fun pct(done: Long, total: Long): String =
         if (total > 0) "${(done * 100 / total).coerceIn(0, 100)}%" else "—%"
+    /** Bar right side: transferred amount + direction arrow only. */
+    fun barRight(done: Long, upload: Boolean): String =
+        "${size(done)} ${if (upload) "↑" else "↓"}"
+    /** Notification progress: "↓% ↑%" (Muhammad, 2026-12-18). */
+    fun notifProgress(downloaded: Long, uploaded: Long, total: Long): String =
+        "↓${pct(downloaded, total)} ↑${pct(uploaded, total)}"
 }

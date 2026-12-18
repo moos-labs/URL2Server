@@ -138,4 +138,13 @@ object Fmt {
     /** Notification progress: "⟱% ⟰%" percent only (Muhammad, 2026-12-18). */
     fun notifProgress(downloaded: Long, uploaded: Long, total: Long): String =
         "⟱${pct(downloaded, total)} ⟰${pct(uploaded, total)}"
+    /** Average percent (down+up)/2 for the notification title, so
+     *  progress is visible without expanding (Muhammad, 2026-12-18). */
+    fun avgPct(downloaded: Long, uploaded: Long, total: Long): Int =
+        if (total > 0) (((downloaded + uploaded) * 100 / (2 * total))
+            .coerceIn(0, 100)).toInt() else 0
+    fun notifTitle(downloaded: Long, uploaded: Long, total: Long,
+                   filename: String): String =
+        if (total > 0) "${avgPct(downloaded, uploaded, total)}% $filename"
+        else filename
 }

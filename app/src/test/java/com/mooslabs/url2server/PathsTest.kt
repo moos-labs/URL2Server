@@ -63,6 +63,13 @@ class FmtTest {
         assertEquals("59.2 MB ⟰", Fmt.barRight(62_100_000, upload = true))
         assertEquals("0 B ⟱", Fmt.barRight(0, upload = false))
     }
+    @Test fun notifTitleAvgPercent() {
+        assertEquals(42, Fmt.avgPct(42, 42, 100))
+        assertEquals(71, Fmt.avgPct(100, 42, 100))
+        assertEquals(0, Fmt.avgPct(0, 0, -1))
+        assertEquals("42% movie.mkv", Fmt.notifTitle(42, 42, 100, "movie.mkv"))
+        assertEquals("movie.mkv", Fmt.notifTitle(0, 0, -1, "movie.mkv"))
+    }
     @Test fun notifProgressArrows() {
         assertEquals("⟱6% ⟰6%", Fmt.notifProgress(6, 6, 100))
         assertEquals("⟱100% ⟰42%", Fmt.notifProgress(100, 42, 100))

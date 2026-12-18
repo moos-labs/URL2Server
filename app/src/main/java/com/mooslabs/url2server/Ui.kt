@@ -591,8 +591,11 @@ fun Context.drawSwipe(c: Canvas, v: View, dX: Float,
         addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
     }
     c.clipPath(clip)
-    if (dX > 0) c.drawRect(rect.left, rect.top, rect.left + dX, rect.bottom, paint)
-    else c.drawRect(rect.right + dX, rect.top, rect.right, rect.bottom, paint)
+    // Full rounded-rect slab BEHIND the card: the sliding card covers
+    // the rest, so exposed corners follow the card radius and the
+    // slab shows through the card's rounded corner cutouts instead
+    // of ending in a sharp vertical edge at the card boundary.
+    c.drawRoundRect(rect, radius, radius, paint)
     val reveal = kotlin.math.abs(dX)
     if (reveal > dp(72)) {
         val label = if (dX > 0) rightLabel else leftLabel

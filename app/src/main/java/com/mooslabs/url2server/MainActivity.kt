@@ -108,8 +108,20 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
         emptyState(R.drawable.ic_history, "Nothing here yet",
             "Completed, cancelled and failed transfers will appear here.")
 
+    /** Swipe callbacks fire mid recover/clear animation; rebinding
+     *  synchronously there (notifyDataSetChanged) crashes RecyclerView
+     *  (inconsistency / layout-in-progress) on pause/pin and on
+     *  swipe-and-return. Always defer swipe-end refreshes a frame. */
+    private fun refreshDeferred() {
+        if (!::list.isInitialized) return
+        list.post { if (!swipeActive) refresh() }
+    }
+
     private fun refresh() {
         if (!::adapter.isInitialized) return
+        if (::list.isInitialized && list.isComputingLayout) {
+            list.post { refresh() }; return
+        }
         tabs.setLabel(0, "Active")
         tabs.setLabel(1, "History")
         val items = items()
@@ -133,19 +145,27 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
                                 target: RecyclerView.ViewHolder) = false
             override fun onSelectedChanged(vh: RecyclerView.ViewHolder?, state: Int) {
                 super.onSelectedChanged(vh, state)
-                swipeActive = state != ItemTouchHelper.ACTION_STATE_IDLE
-                if (!swipeActive) refresh()
+                // IDLE fires before recover animation finishes; keep
+                // swipeActive (in-place bar updates) until clearView.
+                if (state != ItemTouchHelper.ACTION_STATE_IDLE)
+                    swipeActive = true
             }
             override fun clearView(rv: RecyclerView, vh: RecyclerView.ViewHolder) {
                 super.clearView(rv, vh)
                 swipeActive = false
-                refresh()
+                refreshDeferred()
             }
             override fun onSwiped(vh: RecyclerView.ViewHolder, dir: Int) {
-                val pos = vh.bindingAdapterPosition; if (pos == RecyclerView.NO_POSITION) return; val t = adapter.items[pos]
+                // Identity by bound transfer id, not position: rows
+                // can reorder (prioritize) under a stale position.
+                val boundId = (vh as? TransferAdapter.Holder)?.boundId
+                val t = adapter.items.firstOrNull { it.id == boundId }
+                    ?: adapter.items.getOrNull(vh.bindingAdapterPosition)
                 swipeActive = false
-                if (tab == 0) activeSwipe(t, dir) else historySwipe(t, dir)
-                refresh()
+                if (t != null) {
+                    if (tab == 0) activeSwipe(t, dir) else historySwipe(t, dir)
+                }
+                refreshDeferred()
             }
             override fun onChildDraw(c: Canvas, rv: RecyclerView, vh: RecyclerView.ViewHolder,
                                      dX: Float, dY: Float, state: Int, active: Boolean) {
@@ -289,10 +309,11 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
             val byId = newItems.associateBy { it.id }
             items = items.map { byId[it.id] ?: it }
             for (i in 0 until list.childCount) {
-                val h = list.getChildViewHolder(list.getChildAt(i))
+                val child = list.getChildAt(i) ?: continue
+                if (!child.isAttachedToWindow) continue
+                val h = list.getChildViewHolder(child)
                     as? Holder ?: continue
-                val pos = h.bindingAdapterPosition
-                val t = items.getOrNull(pos) ?: continue
+                val t = items.firstOrNull { it.id == h.boundId } ?: continue
                 val (dlBps, ulBps) = Engine.speeds[t.id] ?: (0L to 0L)
                 val paused = t.state == TState.PAUSED
                 h.dlBar.set(t.downloaded, t.totalSize, dlBps, paused, "Download", t.state)
@@ -300,6 +321,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
             }
         }
         inner class Holder(val root: com.google.android.material.card.MaterialCardView) : RecyclerView.ViewHolder(root) {
+            var boundId: Long = -1L
             val pin = ImageView(this@MainActivity).apply {
                 setImageResource(R.drawable.ic_pin)
                 imageTintList = android.content.res.ColorStateList.valueOf(
@@ -355,6 +377,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
         override fun getItemCount() = items.size
         override fun onBindViewHolder(h: Holder, pos: Int) {
             val t = items[pos]
+            h.boundId = t.id
             h.pin.visibility = if (t.prioritized) View.VISIBLE else View.GONE
             h.name.text = t.filename.ifEmpty { t.url }
             h.name.contentDescription = h.name.text

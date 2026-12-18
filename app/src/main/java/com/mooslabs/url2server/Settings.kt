@@ -71,16 +71,20 @@ class SettingsActivity : androidx.appcompat.app.AppCompatActivity() {
             override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder,
                                 t: RecyclerView.ViewHolder) = false
             override fun onSwiped(vh: RecyclerView.ViewHolder, dir: Int) {
-                val pos = vh.bindingAdapterPosition; if (pos == RecyclerView.NO_POSITION) return; val s = adapter.items[pos]
-                if (dir == ItemTouchHelper.RIGHT) {
-                    startActivity(Intent(this@SettingsActivity, ServerEditActivity::class.java)
-                        .putExtra("id", s.id))
-                } else {
-                    confirm("Are you sure?", "Delete server ${s.name}?") {
-                        Store(this@SettingsActivity).deleteServer(s.id); show()
+                val s = adapter.items.getOrNull(vh.bindingAdapterPosition)
+                if (s != null) {
+                    if (dir == ItemTouchHelper.RIGHT) {
+                        startActivity(Intent(this@SettingsActivity, ServerEditActivity::class.java)
+                            .putExtra("id", s.id))
+                    } else {
+                        confirm("Are you sure?", "Delete server ${s.name}?") {
+                            Store(this@SettingsActivity).deleteServer(s.id); show()
+                        }
                     }
                 }
-                adapter.notifyDataSetChanged()
+                // Deferred: synchronous notifyDataSetChanged inside a
+                // swipe callback crashes RecyclerView mid-animation.
+                list.post { adapter.notifyDataSetChanged() }
             }
             override fun onChildDraw(c: Canvas, rv: RecyclerView, vh: RecyclerView.ViewHolder,
                                      dX: Float, dY: Float, state: Int, active: Boolean) {

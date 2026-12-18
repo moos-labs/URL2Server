@@ -322,19 +322,34 @@ object Notifier {
             Fmt.notifProgress(t.downloaded, t.uploaded, t.totalSize)
         else "↓${Fmt.pct(t.downloaded, t.totalSize)} ↑${Fmt.pct(t.uploaded, t.totalSize)}"
     }
-    fun progress(ctx: Context, t: Transfer) {
-        ensure(ctx)
-        val pct = if (t.totalSize > 0) (t.uploaded * 100 / t.totalSize).toInt() else 0
-        val n = NotificationCompat.Builder(ctx, CHANNEL)
+    /** Transfer whose progress notification IS the foreground-service
+     *  notification (id 1): no separate generic "Transfers running"
+     *  notification (Muhammad, 2026-12-18). Other transfers keep
+     *  their own 1000+id progress notifications. */
+    @Volatile var foregroundId: Long = -1L
+    const val FOREGROUND_NOTIF_ID = 1
+
+    fun progressNotification(ctx: Context, t: Transfer): Notification {
+        val name = t.filename.ifEmpty { "Transferring…" }
+        return NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
             .setColor(0xFF36E2C8.toInt())
-            .setContentTitle(t.filename.ifEmpty { "Transferring…" })
+            // avg% before filename: visible without expanding.
+            .setContentTitle(Fmt.notifTitle(t.downloaded, t.uploaded,
+                t.totalSize, name))
             .setSubText("URL2Server")
             .setContentText(notifText(t))
-            .setProgress(100, pct, t.totalSize <= 0)
+            .setProgress(100, Fmt.avgPct(t.downloaded, t.uploaded, t.totalSize),
+                t.totalSize <= 0)
             .setOngoing(true).setOnlyAlertOnce(true)
             .setContentIntent(openIntent(ctx)).build()
-        ctx.getSystemService(NotificationManager::class.java).notify(1000 + t.id.toInt(), n)
+    }
+    fun progress(ctx: Context, t: Transfer) {
+        ensure(ctx)
+        val id = if (t.id == foregroundId) FOREGROUND_NOTIF_ID
+                 else 1000 + t.id.toInt()
+        ctx.getSystemService(NotificationManager::class.java)
+            .notify(id, progressNotification(ctx, t))
     }
     fun done(ctx: Context, t: Transfer) {
         ensure(ctx)
@@ -370,14 +385,22 @@ class TransferService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Notifier.ensure(this)
-        val n: Notification = NotificationCompat.Builder(this, Notifier.CHANNEL)
+        // Foreground notification is the active transfer's own progress
+        // notification, not a separate "Transfers running" one.
+        val first = Store(this).transfers()
+            .firstOrNull { it.state == TState.RUNNING }
+        Notifier.foregroundId = first?.id ?: -1L
+        val n: Notification = if (first != null)
+            Notifier.progressNotification(this, first)
+        else NotificationCompat.Builder(this, Notifier.CHANNEL)
             .setSmallIcon(R.drawable.ic_notif)
             .setColor(0xFF36E2C8.toInt())
             .setContentTitle("URL2Server").setContentText("Transfers running")
             .setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 34)
-            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        else startForeground(1, n)
+            startForeground(Notifier.FOREGROUND_NOTIF_ID, n,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        else startForeground(Notifier.FOREGROUND_NOTIF_ID, n)
         wake = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "URL2Server:transfer")
             .apply { setReferenceCounted(false); acquire(6 * 60 * 60 * 1000L) }
@@ -390,8 +413,19 @@ class TransferService : Service() {
             while (true) {
                 Thread.sleep(5000)
                 val cur = Store(this).transfers()
-                if (cur.none { it.state == TState.RUNNING }) {
+                val running = cur.filter { it.state == TState.RUNNING }
+                if (running.isEmpty()) {
+                    Notifier.foregroundId = -1L
                     stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); break
+                }
+                if (running.none { it.id == Notifier.foregroundId }) {
+                    // Foreground transfer finished; hand the slot (and
+                    // its notification) to the next running transfer.
+                    val next = running.first()
+                    Notifier.foregroundId = next.id
+                    getSystemService(NotificationManager::class.java).notify(
+                        Notifier.FOREGROUND_NOTIF_ID,
+                        Notifier.progressNotification(this, next))
                 }
             }
         }

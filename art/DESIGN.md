@@ -147,3 +147,11 @@ Failed = errorContainer, Paused = amber above.
   and progress lane; decorative icons marked not-important.
 - Text/background pairs use M3 on-color roles (≥4.5:1); swipe labels are
   white on darkened semantic hues.
+
+
+## 2026-12-18 device-test fixes
+- Share sheet opens fully expanded (skipCollapsed) + scrollable; selector and Start/After Active/Cancel visible.
+- Add dialog buttons stacked full-width per Stitch narrow-safe screen (Start filled, After Active tonal, Cancel centered text) — one-row layout clipped Start.
+- Swipe survives progress ticks: no rebind while swiping, bars update in place.
+- Bars: right side transferred + arrow only (total beside filename); download fill yellow, upload fill green, dark in-fill text.
+- Notification: ↓% ↑%.

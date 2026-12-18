@@ -684,8 +684,10 @@ class LabeledBar(ctx: Context, private val upload: Boolean) : View(ctx) {
         fraction = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
         val pct = if (total > 0) "${(done * 100 / total).coerceIn(0, 100)}%"
                   else "--%"
+        // Finished/paused/failed files have no speed (Muhammad,
+        // 2026-12-18): percent only, no "@ --" placeholder.
         leftText = if (speedBps > 0 && !paused && state == TState.RUNNING)
-            "$pct @ ${Fmt.speed(speedBps)}" else "$pct @ --"
+            "$pct @ ${Fmt.speed(speedBps)}" else pct
         // Total already sits beside the filename; right side is the
         // transferred amount only + direction arrow (Muhammad,
         // 2026-12-18). Arrows are placeholders pending his glyph pick.

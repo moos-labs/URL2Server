@@ -260,7 +260,6 @@ object Engine {
  * Transfer sounds (Muhammad, 2026-12-18): short synthesized tones
  * bundled in res/raw (no external assets). Complete = ascending
  * celebratory arpeggio; Fail = descending sad tones. A third kind
- * can be added here once its purpose is clarified.
  * Notification channels carry the sound (respect silent/DND and
  * per-channel user settings); in-app playback is the fallback when
  * notifications cannot alert, and also respects ringer mode.
@@ -268,7 +267,6 @@ object Engine {
 enum class SoundKind(val rawRes: Int, val channelId: String) {
     COMPLETE(R.raw.sound_complete, "complete_v1"),
     FAIL(R.raw.sound_fail, "fail_v1")
-    // THIRD: pending clarification from Muhammad.
 }
 
 object Sounds {

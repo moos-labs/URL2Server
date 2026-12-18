@@ -24,6 +24,10 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
     private lateinit var empty: LinearLayout
     private lateinit var body: FrameLayout
     private var pendingUrl: String = ""
+    // True while a card swipe is in progress / revealed. Progress
+    // refreshes must not rebind (notifyDataSetChanged resets the
+    // ItemTouchHelper translation and the swipe vanishes).
+    @Volatile private var swipeActive = false
     private val addServerLauncher: androidx.activity.result.ActivityResultLauncher<Intent> =
         registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
@@ -110,7 +114,11 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
         tabs.setLabel(1, "History")
         val items = items()
         adapter.servers = Store(this).servers().associateBy { it.id }
-        adapter.submit(items)
+        if (swipeActive) {
+            // Update numbers in place only; a full rebind would kill
+            // the open swipe. Full submit resumes on swipe end.
+            adapter.updateBarsInPlace(items)
+        } else adapter.submit(items)
         if (items.isEmpty()) {
             body.removeView(empty); empty = makeEmpty(); body.addView(empty)
         }
@@ -123,8 +131,19 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
             0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
             override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder,
                                 target: RecyclerView.ViewHolder) = false
+            override fun onSelectedChanged(vh: RecyclerView.ViewHolder?, state: Int) {
+                super.onSelectedChanged(vh, state)
+                swipeActive = state != ItemTouchHelper.ACTION_STATE_IDLE
+                if (!swipeActive) refresh()
+            }
+            override fun clearView(rv: RecyclerView, vh: RecyclerView.ViewHolder) {
+                super.clearView(rv, vh)
+                swipeActive = false
+                refresh()
+            }
             override fun onSwiped(vh: RecyclerView.ViewHolder, dir: Int) {
                 val pos = vh.bindingAdapterPosition; if (pos == RecyclerView.NO_POSITION) return; val t = adapter.items[pos]
+                swipeActive = false
                 if (tab == 0) activeSwipe(t, dir) else historySwipe(t, dir)
                 refresh()
             }
@@ -257,6 +276,22 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
         var items: List<Transfer> = emptyList()
         var servers: Map<Long, Server> = emptyMap()
         fun submit(newItems: List<Transfer>) { items = newItems; notifyDataSetChanged() }
+        /** Progress tick while a swipe is open: refresh bar values on
+         *  visible holders directly, no rebind, swipe stays put. */
+        fun updateBarsInPlace(newItems: List<Transfer>) {
+            val byId = newItems.associateBy { it.id }
+            items = items.map { byId[it.id] ?: it }
+            for (i in 0 until list.childCount) {
+                val h = list.getChildViewHolder(list.getChildAt(i))
+                    as? Holder ?: continue
+                val pos = h.bindingAdapterPosition
+                val t = items.getOrNull(pos) ?: continue
+                val (dlBps, ulBps) = Engine.speeds[t.id] ?: (0L to 0L)
+                val paused = t.state == TState.PAUSED
+                h.dlBar.set(t.downloaded, t.totalSize, dlBps, paused, "Download", t.state)
+                h.ulBar.set(t.uploaded, t.totalSize, ulBps, paused, "Upload", t.state)
+            }
+        }
         inner class Holder(val root: com.google.android.material.card.MaterialCardView) : RecyclerView.ViewHolder(root) {
             val pin = ImageView(this@MainActivity).apply {
                 setImageResource(R.drawable.ic_pin)

@@ -265,8 +265,8 @@ object Engine {
  * notifications cannot alert, and also respects ringer mode.
  */
 enum class SoundKind(val rawRes: Int, val channelId: String) {
-    COMPLETE(R.raw.sound_complete, "complete_v1"),
-    FAIL(R.raw.sound_fail, "fail_v1")
+    COMPLETE(R.raw.sound_complete, "complete_v2"),
+    FAIL(R.raw.sound_fail, "fail_v2")
 }
 
 object Sounds {
@@ -274,9 +274,20 @@ object Sounds {
         try {
             val am = ctx.getSystemService(android.media.AudioManager::class.java)
             if (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL) return
-            val mp = android.media.MediaPlayer.create(ctx, kind.rawRes) ?: return
+            val nm = ctx.getSystemService(NotificationManager::class.java)
+            // Respect Do Not Disturb (priority/alarms-only/none filters).
+            if (nm.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL) return
+            val afd = ctx.resources.openRawResourceFd(kind.rawRes) ?: return
+            val mp = android.media.MediaPlayer()
+            mp.setAudioAttributes(android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build())
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+            mp.setVolume(1f, 1f)
             mp.setOnCompletionListener { it.release() }
-            mp.start()
+            mp.prepare(); mp.start()
         } catch (e: Exception) { /* sound is best-effort */ }
     }
 }
@@ -286,14 +297,21 @@ object Notifier {
     fun ensure(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Transfers", NotificationManager.IMPORTANCE_LOW))
-        nm.createNotificationChannel(NotificationChannel("alerts", "Transfer alerts", NotificationManager.IMPORTANCE_DEFAULT))
-        // New channel ids: channel sound is immutable after creation,
-        // so the pre-existing "alerts" channel could not gain sounds.
+        // Channel sound/importance are immutable after creation. The v1
+        // channels may have been created (in an intermediate release)
+        // before/without their sound, which no later ensure() could fix
+        // -- Muhammad heard no completion sound. v2 ids start clean;
+        // delete the stale v1/alerts channels so Settings shows one set.
+        nm.deleteNotificationChannel("alerts")
+        nm.deleteNotificationChannel("complete_v1")
+        nm.deleteNotificationChannel("fail_v1")
         for ((kind, name) in listOf(
             SoundKind.COMPLETE to "Transfer complete",
             SoundKind.FAIL to "Transfer failed")) {
             val ch = NotificationChannel(kind.channelId, name,
-                NotificationManager.IMPORTANCE_DEFAULT)
+                NotificationManager.IMPORTANCE_HIGH)
+            ch.enableVibration(true)
+            ch.vibrationPattern = longArrayOf(0, 120, 80, 120)
             val uri = android.net.Uri.parse(
                 "android.resource://${ctx.packageName}/${kind.rawRes}")
             ch.setSound(uri, android.media.AudioAttributes.Builder()
@@ -308,8 +326,8 @@ object Notifier {
     private fun maybePlayInApp(ctx: Context, kind: SoundKind) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         val ch = nm.getNotificationChannel(kind.channelId)
-        val canAlert = nm.areNotificationsEnabled() &&
-            (ch == null || ch.importance > NotificationManager.IMPORTANCE_LOW)
+        val canAlert = nm.areNotificationsEnabled() && ch != null &&
+            ch.importance > NotificationManager.IMPORTANCE_LOW && ch.sound != null
         if (!canAlert) Sounds.playInApp(ctx, kind)
     }
     private fun openIntent(ctx: Context): PendingIntent = PendingIntent.getActivity(
@@ -364,6 +382,8 @@ object Notifier {
             .setStyle(NotificationCompat.BigTextStyle()
                 .bigText("${t.filename}\n${t.remotePath}"))
             .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(openIntent(ctx)).build())
     }
     fun failed(ctx: Context, t: Transfer, msg: String) {
@@ -376,7 +396,10 @@ object Notifier {
             .setColor(0xFFD64545.toInt())
             .setContentTitle("Transfer failed: ${t.filename}")
             .setContentText(msg).setStyle(NotificationCompat.BigTextStyle().bigText(msg))
-            .setAutoCancel(true).setContentIntent(openIntent(ctx)).build())
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setContentIntent(openIntent(ctx)).build())
     }
 }
 

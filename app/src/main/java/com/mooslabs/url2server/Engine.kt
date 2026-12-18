@@ -256,12 +256,63 @@ object Engine {
     }
 }
 
+/**
+ * Transfer sounds (Muhammad, 2026-12-18): short synthesized tones
+ * bundled in res/raw (no external assets). Complete = ascending
+ * celebratory arpeggio; Fail = descending sad tones. A third kind
+ * can be added here once its purpose is clarified.
+ * Notification channels carry the sound (respect silent/DND and
+ * per-channel user settings); in-app playback is the fallback when
+ * notifications cannot alert, and also respects ringer mode.
+ */
+enum class SoundKind(val rawRes: Int, val channelId: String) {
+    COMPLETE(R.raw.sound_complete, "complete_v1"),
+    FAIL(R.raw.sound_fail, "fail_v1")
+    // THIRD: pending clarification from Muhammad.
+}
+
+object Sounds {
+    fun playInApp(ctx: Context, kind: SoundKind) {
+        try {
+            val am = ctx.getSystemService(android.media.AudioManager::class.java)
+            if (am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL) return
+            val mp = android.media.MediaPlayer.create(ctx, kind.rawRes) ?: return
+            mp.setOnCompletionListener { it.release() }
+            mp.start()
+        } catch (e: Exception) { /* sound is best-effort */ }
+    }
+}
+
 object Notifier {
     const val CHANNEL = "transfers"
     fun ensure(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Transfers", NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel("alerts", "Transfer alerts", NotificationManager.IMPORTANCE_DEFAULT))
+        // New channel ids: channel sound is immutable after creation,
+        // so the pre-existing "alerts" channel could not gain sounds.
+        for ((kind, name) in listOf(
+            SoundKind.COMPLETE to "Transfer complete",
+            SoundKind.FAIL to "Transfer failed")) {
+            val ch = NotificationChannel(kind.channelId, name,
+                NotificationManager.IMPORTANCE_DEFAULT)
+            val uri = android.net.Uri.parse(
+                "android.resource://${ctx.packageName}/${kind.rawRes}")
+            ch.setSound(uri, android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build())
+            nm.createNotificationChannel(ch)
+        }
+    }
+    /** Play in-app only when the notification itself cannot alert
+     *  (permission off / channel silenced), avoiding double sound. */
+    private fun maybePlayInApp(ctx: Context, kind: SoundKind) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val ch = nm.getNotificationChannel(kind.channelId)
+        val canAlert = nm.areNotificationsEnabled() &&
+            (ch == null || ch.importance > NotificationManager.IMPORTANCE_LOW)
+        if (!canAlert) Sounds.playInApp(ctx, kind)
     }
     private fun openIntent(ctx: Context): PendingIntent = PendingIntent.getActivity(
         ctx, 0, Intent(ctx, MainActivity::class.java),
@@ -291,7 +342,8 @@ object Notifier {
         ensure(ctx)
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.cancel(1000 + t.id.toInt())
-        nm.notify(2000 + t.id.toInt(), NotificationCompat.Builder(ctx, "alerts")
+        maybePlayInApp(ctx, SoundKind.COMPLETE)
+        nm.notify(2000 + t.id.toInt(), NotificationCompat.Builder(ctx, SoundKind.COMPLETE.channelId)
             .setSmallIcon(R.drawable.ic_notif)
             .setColor(0xFF36E2C8.toInt())
             .setContentTitle("Transfer complete")
@@ -305,7 +357,8 @@ object Notifier {
         ensure(ctx)
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.cancel(1000 + t.id.toInt())
-        nm.notify(3000 + t.id.toInt(), NotificationCompat.Builder(ctx, "alerts")
+        maybePlayInApp(ctx, SoundKind.FAIL)
+        nm.notify(3000 + t.id.toInt(), NotificationCompat.Builder(ctx, SoundKind.FAIL.channelId)
             .setSmallIcon(R.drawable.ic_notif)
             .setColor(0xFFD64545.toInt())
             .setContentTitle("Transfer failed: ${t.filename}")

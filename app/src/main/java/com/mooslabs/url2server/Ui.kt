@@ -661,7 +661,15 @@ class LabeledBar(ctx: Context, private val upload: Boolean) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = ctx.dpF(12.5f)
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        // ⟱/⟰ (U+27F1/U+27F0) are missing from Roboto/Noto Symbols
+        // (tofu risk, verified 2026-12-18); bundled subset of Noto
+        // Sans Math (OFL) carries just those two glyphs, system
+        // fallback covers the rest of the bar text.
+        typeface = try {
+            Typeface.create(ctx.resources.getFont(R.font.arrows), Typeface.BOLD)
+        } catch (e: Exception) {
+            Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
     }
 
     init {

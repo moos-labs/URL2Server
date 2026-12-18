@@ -268,7 +268,14 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {
-            info("Open file", "No app on this device can open:\n$url\n\nUse Copy path instead.")
+            materialDialog().setTitle("Open file")
+                .setMessage("No app on this device can open:\n$url")
+                .setPositiveButton("Copy path") { _, _ ->
+                    getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("path", url))
+                    Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("OK", null).show()
         }
     }
 

@@ -274,7 +274,7 @@ object Notifier {
             .setColor(0xFF36E2C8.toInt())
             .setContentTitle(t.filename.ifEmpty { "Transferring…" })
             .setSubText("URL2Server")
-            .setContentText("Download ${Fmt.pct(t.downloaded, t.totalSize)} · Upload ${Fmt.pct(t.uploaded, t.totalSize)}")
+            .setContentText(Fmt.notifProgress(t.downloaded, t.uploaded, t.totalSize))
             .setProgress(100, pct, t.totalSize <= 0)
             .setOngoing(true).setOnlyAlertOnce(true)
             .setContentIntent(openIntent(ctx)).build()

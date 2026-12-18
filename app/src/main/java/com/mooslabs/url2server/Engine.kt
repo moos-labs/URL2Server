@@ -266,6 +266,13 @@ object Notifier {
     private fun openIntent(ctx: Context): PendingIntent = PendingIntent.getActivity(
         ctx, 0, Intent(ctx, MainActivity::class.java),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    /** ⟱/⟰ if the device font has them, else ↓/↑ (no tofu). */
+    private fun notifText(t: Transfer): String {
+        val p = android.graphics.Paint()
+        return if (p.hasGlyph("⟱") && p.hasGlyph("⟰"))
+            Fmt.notifProgress(t.downloaded, t.uploaded, t.totalSize)
+        else "↓${Fmt.pct(t.downloaded, t.totalSize)} ↑${Fmt.pct(t.uploaded, t.totalSize)}"
+    }
     fun progress(ctx: Context, t: Transfer) {
         ensure(ctx)
         val pct = if (t.totalSize > 0) (t.uploaded * 100 / t.totalSize).toInt() else 0
@@ -274,7 +281,7 @@ object Notifier {
             .setColor(0xFF36E2C8.toInt())
             .setContentTitle(t.filename.ifEmpty { "Transferring…" })
             .setSubText("URL2Server")
-            .setContentText(Fmt.notifProgress(t.downloaded, t.uploaded, t.totalSize))
+            .setContentText(notifText(t))
             .setProgress(100, pct, t.totalSize <= 0)
             .setOngoing(true).setOnlyAlertOnce(true)
             .setContentIntent(openIntent(ctx)).build()

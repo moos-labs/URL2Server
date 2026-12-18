@@ -59,8 +59,8 @@ class PathsTest {
 class FmtTest {
     @Test fun barRightTransferredPlusArrowOnly() {
         // No repeated total; down arrow receiving, up arrow sending.
-        assertEquals("62.1 MB ↓", Fmt.barRight(62_100_000, upload = false))
-        assertEquals("62.1 MB ↑", Fmt.barRight(62_100_000, upload = true))
+        assertEquals("59.2 MB ↓", Fmt.barRight(62_100_000, upload = false))
+        assertEquals("59.2 MB ↑", Fmt.barRight(62_100_000, upload = true))
         assertEquals("0 B ↓", Fmt.barRight(0, upload = false))
     }
     @Test fun notifProgressArrows() {

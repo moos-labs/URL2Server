@@ -87,25 +87,27 @@ fun AppCompatActivity.showAddDialog(
     dropdown.setText(names.getOrElse(selectedPos) { names.first() }, false)
     dropdown.setOnItemClickListener { _, _, pos, _ -> selectedPos = pos }
 
-    fun compact(b: com.google.android.material.button.MaterialButton) = b.apply {
-        minWidth = 0; setPadding(dp(16), 0, dp(16), 0)
+    // Stitch narrow-safe layout (2026-12-18): stacked full-width
+    // Start / After Active, Cancel centered below. The old one-row
+    // Cancel+After Active+Start overflowed and clipped Start.
+    fun fullWidth(b: com.google.android.material.button.MaterialButton) = b.apply {
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
     }
-    val buttons = hbox(
-        View(this).apply { layoutParams = weight() },
-        compact(textBtn("Cancel") { dlg?.dismiss(); onDone?.invoke() }),
-        compact(tonalBtn("After Active") {
+    val buttons = vbox(
+        fullWidth(btn("Start") {
             dlg?.let { handleAdd(urlField.fieldText().trim(), selectedPos,
-                servers, queued = true, it, onDone) } }),
-        compact(btn("Start") {
+                servers, queued = false, it, onDone) } }),
+        fullWidth(tonalBtn("After Active") {
             dlg?.let { handleAdd(urlField.fieldText().trim(), selectedPos,
-                servers, queued = false, it, onDone) } })
-            .apply { layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48))
-                .apply { leftMargin = dp(8) } }
-    ).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, dp(20), 0, 0)
-    }
+                servers, queued = true, it, onDone) } })
+            .apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(10) },
+        textBtn("Cancel") { dlg?.dismiss(); onDone?.invoke() }.apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(4) }
+        }
+    ).apply { setPadding(0, dp(20), 0, 0) }
 
     val destLabelRow = hbox(
         fieldLabel("Destination server").apply {
@@ -148,7 +150,10 @@ fun AppCompatActivity.showAddDialog(
                 topMargin = dp(10); bottomMargin = dp(14)
             }
         }
-        val sheet = vbox(handle, content).apply {
+        // Scrollable so selector + buttons stay reachable with the
+        // keyboard up / large system text (Ins review 2026-12-18).
+        val scroll = android.widget.ScrollView(this).apply { addView(content) }
+        val sheet = vbox(handle, scroll).apply {
             setPadding(dp(20), 0, dp(20), dp(20))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadii = floatArrayOf(dpF(24f), dpF(24f), dpF(24f), dpF(24f),
@@ -162,6 +167,20 @@ fun AppCompatActivity.showAddDialog(
             setOnCancelListener { onDone?.invoke() }
         }
         dlg.show()
+        // Bug fix (device test 2026-12-18): sheet opened collapsed,
+        // showing only the URL field; selector + buttons were below
+        // the fold. Always open fully expanded, never collapsed.
+        val sheetView = dlg.findViewById<View>(
+            com.google.android.material.R.id.design_bottom_sheet)
+        sheetView?.let {
+            com.google.android.material.bottomsheet.BottomSheetBehavior
+                .from(it).apply {
+                    isFitToContents = true
+                    skipCollapsed = true
+                    state = com.google.android.material.bottomsheet
+                        .BottomSheetBehavior.STATE_EXPANDED
+                }
+        }
     }
 }
 

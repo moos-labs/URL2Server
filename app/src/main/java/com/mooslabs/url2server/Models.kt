@@ -134,8 +134,8 @@ object Fmt {
         if (total > 0) "${(done * 100 / total).coerceIn(0, 100)}%" else "—%"
     /** Bar right side: transferred amount + direction arrow only. */
     fun barRight(done: Long, upload: Boolean): String =
-        "${size(done)} ${if (upload) "↑" else "↓"}"
-    /** Notification progress: "↓% ↑%" (Muhammad, 2026-12-18). */
+        "${size(done)} ${if (upload) "⟰" else "⟱"}"
+    /** Notification progress: "⟱% ⟰%" percent only (Muhammad, 2026-12-18). */
     fun notifProgress(downloaded: Long, uploaded: Long, total: Long): String =
-        "↓${pct(downloaded, total)} ↑${pct(uploaded, total)}"
+        "⟱${pct(downloaded, total)} ⟰${pct(uploaded, total)}"
 }

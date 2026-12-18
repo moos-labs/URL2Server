@@ -641,7 +641,7 @@ val Context.swipeNeutral: Int get() = swipePauseBg
 
 /**
  * One transfer lane (Stitch): THICK 28dp pill bar, text INSIDE the bar —
- * "% @ speed" left, "done / total" right. Text is drawn twice (base
+ * "% @ speed" left, transferred + arrow right (total is by filename). Text is drawn twice (base
  * color, then clipped to the fill in the on-fill color) so it stays
  * readable on both the filled and unfilled parts. Download = teal,
  * upload = a slightly deeper teal tone, paused = amber, failed = red,
@@ -678,8 +678,10 @@ class LabeledBar(ctx: Context, private val upload: Boolean) : View(ctx) {
                   else "--%"
         leftText = if (speedBps > 0 && !paused && state == TState.RUNNING)
             "$pct @ ${Fmt.speed(speedBps)}" else "$pct @ --"
-        rightText = if (total > 0) "${Fmt.size(done)} / ${Fmt.size(total)}"
-                    else Fmt.size(done)
+        // Total already sits beside the filename; right side is the
+        // transferred amount only + direction arrow (Muhammad,
+        // 2026-12-18). Arrows are placeholders pending his glyph pick.
+        rightText = Fmt.barRight(done, upload)
         fillColor = when {
             state == TState.FAILED -> if (context.isNight)
                 Color.parseColor("#FF8A80") else Color.parseColor("#D64545")
@@ -687,13 +689,18 @@ class LabeledBar(ctx: Context, private val upload: Boolean) : View(ctx) {
                 com.google.android.material.R.attr.colorOutline)
             paused || state == TState.PAUSED -> if (context.isNight)
                 Color.parseColor("#FFB95F") else Color.parseColor("#D97706")
-            upload -> if (context.isNight) Color.parseColor("#1FB6A6")
-                      else Color.parseColor("#0E8C7A")
-            else -> context.role(com.google.android.material.R.attr.colorPrimary)
+            // Muhammad 2026-12-18: download fills yellow, upload green.
+            upload -> if (context.isNight) Color.parseColor("#3DDC84")
+                      else Color.parseColor("#1E9E4A")
+            else -> if (context.isNight) Color.parseColor("#FFD54F")
+                    else Color.parseColor("#F2B705")
         }
         fillTextColor = when {
             paused || state == TState.PAUSED -> Color.parseColor("#3A2703")
             state == TState.FAILED && context.isNight -> Color.parseColor("#4A0E0E")
+            // Dark text on yellow/green fills for contrast.
+            state == TState.RUNNING || state == TState.QUEUED ||
+                state == TState.COMPLETED -> Color.parseColor("#14240A")
             else -> context.role(com.google.android.material.R.attr.colorOnPrimary)
         }
         contentDescription = "$label $leftText, $rightText"
